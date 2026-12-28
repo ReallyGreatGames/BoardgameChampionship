@@ -20,6 +20,7 @@ the interactive [`TimerCell`](../timer/TimerCell.md).
 | `now` | `number` | Shared millisecond timestamp used for all live time derivations. Passed in (rather than read internally) so every card on screen re-renders off the same per-second tick from the parent, instead of each card running its own timer. |
 | `onPress` | `() => void` (optional) | If provided, the whole card becomes a `TouchableOpacity` that calls this on tap; otherwise it's a plain non-interactive `View`. |
 | `onBellPress` | `() => void` (optional) | If provided, shows an acknowledge/dismiss button on an active bell row. |
+| `onPlayerPress` | `(player: Player) => void` (optional) | If provided, each player cell becomes its own button that calls this with the tapped player; the innermost touchable wins, so the card's `onPress` doesn't fire as well. Without it the cells stay inert. |
 | `bellLoading` | `boolean` (optional, default `false`) | Shows a spinner in place of the bell action button's label and disables it while an acknowledge/dismiss request is in flight. |
 
 ### Internal derived values

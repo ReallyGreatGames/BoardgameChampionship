@@ -46,6 +46,7 @@ than as an ordinary button that does nothing.
 ## Used by
 
 - [`lib/components/timer/TimerMenu.tsx`](../timer/TimerMenu.md) — including the `success` variant for an acknowledged table bell
+- [`lib/components/results/PlayerResultsSheet.tsx`](../results/PlayerResultsSheet.md)
 - [`lib/components/home/NowPlayingCard.tsx`](../home/NowPlayingCard.md)
 - [`app/(pages)/(user)/signature.tsx`](../../../app/(pages)/(user)/signature.md) — Clear/Confirm actions
 - [`lib/components/onboarding/WelcomeScreen.tsx`](../onboarding/WelcomeScreen.md) — "Zum Login" with trailing arrow

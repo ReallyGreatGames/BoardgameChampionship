@@ -4,12 +4,10 @@ import { localizeText } from "@/lib/i18n/content";
 import { usePlayer } from "@/lib/bootstrap/PlayerProvider";
 import { Player } from "@/lib/models/player";
 import { Schedule } from "@/lib/models/schedule";
-import { Table } from "@/lib/models/table";
 import { useResultStore } from "@/lib/stores/appwrite/result-store";
 import { useScheduleStore } from "@/lib/stores/appwrite/schedule-store";
 import { useTableStore } from "@/lib/stores/appwrite/table-store";
-import { resolveGameId } from "@/lib/utils";
-import { computeTablePoints } from "@/lib/utils/placements";
+import { findPlayerTable, resolvePlayerGameResult } from "@/lib/utils/player-results";
 
 export type ParticipantGameState = "played" | "playing" | "upcoming";
 
@@ -65,20 +63,6 @@ function teamOf(player: Player): { name: string; country: string } {
   return { name: team.name ?? "", country: team.country ?? "" };
 }
 
-function findPlayerTable(
-  tables: Table[],
-  gameId: string,
-  playerId: string,
-): Table | null {
-  return (
-    tables.find(
-      (table) =>
-        resolveGameId(table.game) === gameId &&
-        table.players?.some((p) => p.$id === playerId),
-    ) ?? null
-  );
-}
-
 export function useParticipantOverview(): ParticipantOverview {
   const { i18n } = useTranslation();
   const { player } = usePlayer();
@@ -102,21 +86,9 @@ export function useParticipantOverview(): ParticipantOverview {
 
     const entries = gameItems.map<ParticipantGameEntry>((item, index) => {
       const gameId = item.gameId as string;
-      const table = findPlayerTable(tableCollection, gameId, player.$id);
-      const seat = table?.players?.findIndex((p) => p.$id === player.$id) ?? -1;
-      const result = table
-        ? resultCollection.find(
-            (r) => r.gameId === gameId && r.table === table.tableNumber,
-          )
-        : undefined;
-
-      const placements = result?.submitted ? result.placements ?? [] : [];
-      const rawPlacement = seat >= 0 ? Number(placements[seat]) : NaN;
-      const placement = Number.isFinite(rawPlacement) ? rawPlacement : null;
-      const points =
-        seat >= 0 && placement !== null
-          ? computeTablePoints(placements)[seat] ?? null
-          : null;
+      const { table, status, placement: enteredPlacement, points } =
+        resolvePlayerGameResult(tableCollection, resultCollection, gameId, player.$id);
+      const placement = status === "submitted" ? enteredPlacement : null;
 
       if (points !== null) {
         totalPoints += points;

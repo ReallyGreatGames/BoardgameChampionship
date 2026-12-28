@@ -1,17 +1,8 @@
-/* global __dirname */
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
-const path = require('node:path');
 const { test } = require('node:test');
-const ts = require('typescript');
+const { loadTs } = require('./load-ts.cjs');
 
-const source = fs.readFileSync(path.resolve(__dirname, '../lib/utils/result-window.ts'), 'utf8');
-const { outputText } = ts.transpileModule(source, {
-  compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 },
-});
-const loaded = { exports: {} };
-new Function('require', 'module', 'exports', outputText)(require, loaded, loaded.exports);
-const { gameAcceptsResults } = loaded.exports;
+const { gameAcceptsResults } = loadTs('lib/utils/result-window.ts');
 
 const slot = (sortIndex, gameId, flags = {}) => ({ sortIndex, gameId, ...flags });
 

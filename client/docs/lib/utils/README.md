@@ -15,6 +15,7 @@ helpers in [`lib/utils.ts`](../utils.md)).
 | [lottery-draw.md](lottery-draw.md) | Pure weighted-draw algorithm for options lotteries |
 | [options-lottery.md](options-lottery.md) | Raw-row ↔ derived-shape conversion and lookups for options lotteries |
 | [placements.md](placements.md) | Validation of placements and computation of tournament points/team rankings |
+| [player-results.md](player-results.md) | One player's table, place, score and points in one game |
 | [result-window.md](result-window.md) | Whether a game currently accepts results from players |
 | [statistics.md](statistics.md) | Per-seat statistics and team-performance evaluation across all results |
 | [timerColors.md](timerColors.md) | Player-color palettes for the timer |

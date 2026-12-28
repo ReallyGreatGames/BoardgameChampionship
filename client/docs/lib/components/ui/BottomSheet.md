@@ -38,4 +38,4 @@ landscape request.
 
 ## Used by
 
-[`PlayerColorSetupModal.tsx`](../onboarding/PlayerColorSetupModal.md), [`ResultsFilterDialog.tsx`](../results/ResultsFilterDialog.md), [`RuleModal.tsx`](../rules/RuleModal.md), [`ScheduleItemModal.tsx`](../schedule/ScheduleItemModal.md), [`TimerSettingsModal.tsx`](../schedule/TimerSettingsModal.md), [`CustomTimerModal.tsx`](../timer/CustomTimerModal.md), [`TimerDurationFields.tsx`](../timer/TimerDurationFields.md)
+[`PlayerColorSetupModal.tsx`](../onboarding/PlayerColorSetupModal.md), [`ResultsFilterDialog.tsx`](../results/ResultsFilterDialog.md), [`PlayerResultsSheet.tsx`](../results/PlayerResultsSheet.md), [`RuleModal.tsx`](../rules/RuleModal.md), [`ScheduleItemModal.tsx`](../schedule/ScheduleItemModal.md), [`TimerSettingsModal.tsx`](../schedule/TimerSettingsModal.md), [`CustomTimerModal.tsx`](../timer/CustomTimerModal.md), [`TimerDurationFields.tsx`](../timer/TimerDurationFields.md)

@@ -80,7 +80,7 @@ rather than once per consuming component.
 
 ### Locating the player's table and seat
 
-`findPlayerTable` matches a table by both `resolveGameId(table.game) === gameId`
+[`findPlayerTable`](../utils/player-results.md) matches a table by both `resolveGameId(table.game) === gameId`
 (the relation may arrive hydrated or as a bare id string — see
 [`resolveGameId`](../utils.md)) and the player appearing in `table.players`.
 The player's index in that array *is* their seat index, which is what
@@ -88,7 +88,9 @@ indexes [`Result`](../models/result.md)'s `placements`/`scores` arrays.
 
 ### When a game counts as played
 
-Placement and points are only read from **submitted** results — an
+Placement and points come from
+[`resolvePlayerGameResult`](../utils/player-results.md) and are only used
+from **submitted** results — an
 in-progress or saved-but-unsubmitted result contributes no points, since
 those numbers aren't final until the table has signed off. A game still
 counts as `"played"` (with `points: null`) when its schedule item is
@@ -104,6 +106,7 @@ of 4 games" should not count the game being played right now.
 
 ## Related
 
+- [`lib/utils/player-results.ts`](../utils/player-results.md)
 - [`lib/utils/placements.ts`](../utils/placements.md)
 - [`lib/hooks/usePlayerTable.ts`](usePlayerTable.md) — the same table lookup, but returning only the table number for one game
 - [`lib/components/home/`](../components/home/README.md) — the components that render this

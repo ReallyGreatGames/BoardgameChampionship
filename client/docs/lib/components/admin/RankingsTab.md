@@ -42,7 +42,10 @@ count comparison, not a per-table submitted-check, since it's only used
 for a coarse "all done" banner, not gating any action.
 
 Tapping a team row expands an inline breakdown of its players, sorted by
-individual tournament points.
+individual tournament points. Tapping a player opens
+[`PlayerResultsSheet`](../results/PlayerResultsSheet.md) with all their games;
+`openPlayer(playerId: string): void` looks the full player up in the tables,
+since the ranking rows only carry the id.
 
 ## Used by
 

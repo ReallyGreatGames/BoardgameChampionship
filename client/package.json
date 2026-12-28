@@ -14,6 +14,7 @@
     "test:connectivity-pill": "node scripts/test-connectivity-pill.cjs",
     "test:pin-login-error": "node scripts/test-pin-login-error.cjs",
     "test:result-window": "node scripts/test-result-window.cjs",
+    "test:player-results": "node scripts/test-player-results.cjs",
     "storybook:start": "cross-env STORYBOOK_ENABLED=true dotenv -e .env.local -- expo start",
     "storybook:ios": "cross-env STORYBOOK_ENABLED=true dotenv -e .env.local -- expo start --ios",
     "storybook:android": "cross-env STORYBOOK_ENABLED=true dotenv -e .env.local -- expo run:android"

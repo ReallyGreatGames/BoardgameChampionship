@@ -15,6 +15,7 @@ participant-facing self-entry screen.
 | [types.md](types.md) | Shared `TableEntry` type — one table's combined, resolved state |
 | [ResultsAdminTab.md](ResultsAdminTab.md) | Admin dashboard: overview grid + per-table input mode |
 | [PlayerResultRow.md](PlayerResultRow.md) | One player's placement/score/signature input row |
+| [PlayerResultsSheet.md](PlayerResultsSheet.md) | One player's results across all games, opened from the overview grid |
 | [ResultsFilterDialog.md](ResultsFilterDialog.md) | Filter/sort sheet for the overview grid |
 | [ScoreNavBar.md](ScoreNavBar.md) | Prev/next/jump-to-table navigation bar for input mode |
 | [ScoreSignatureModal.md](ScoreSignatureModal.md) | Full-size signature viewer + reset confirmation |

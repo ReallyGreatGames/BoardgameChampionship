@@ -14,6 +14,7 @@ import { useTranslation } from "react-i18next";
 import { SIGNATURES_BUCKET_ID, storage } from "@/lib/appwrite";
 import { useTheme } from "@/lib/bootstrap/ThemeProvider";
 import { useTableBellActions } from "@/lib/hooks/useTableBellActions";
+import type { Player } from "@/lib/models/player";
 import type { Result } from "@/lib/models/result";
 import type { Table } from "@/lib/models/table";
 import type { TableBell } from "@/lib/models/table-bell";
@@ -38,6 +39,7 @@ import { ChipGroup } from "@/lib/components/ui/ChipGroup";
 import { Combobox } from "@/lib/components/ui/Combobox";
 import { useDialog } from "@/lib/components/ui/Dialog";
 import { EmptyState } from "@/lib/components/ui/EmptyState";
+import { PlayerResultsSheet } from "@/lib/components/results/PlayerResultsSheet";
 import { PlayerResultRow, type PlayerResultRowHandle } from "@/lib/components/results/PlayerResultRow";
 import { ResultsFilterDialog } from "@/lib/components/results/ResultsFilterDialog";
 import { ScoreNavBar } from "@/lib/components/results/ScoreNavBar";
@@ -84,6 +86,7 @@ export function ResultsAdminTab() {
   const [sortOrder, setSortOrder] = useState<SortOrder>("table");
   const [gridWidth, setGridWidth] = useState(0);
   const [filterDialogVisible, setFilterDialogVisible] = useState(false);
+  const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
 
   const [currentTableIdx, setCurrentTableIdx] = useState(0);
   const [jumpText, setJumpText] = useState("");
@@ -538,6 +541,10 @@ export function ResultsAdminTab() {
           onSortOrderChange={setSortOrder}
           onReset={resetFilters}
         />
+        <PlayerResultsSheet
+          player={selectedPlayer}
+          onClose={() => setSelectedPlayer(null)}
+        />
         {gameTables.length === 0 ? (
           <EmptyState message={t("noTables")} />
         ) : (
@@ -566,6 +573,7 @@ export function ResultsAdminTab() {
                         setMode("input");
                       }}
                       onBellPress={entry.bell ? () => handleBellPress(entry.bell!) : undefined}
+                      onPlayerPress={setSelectedPlayer}
                       bellLoading={entry.bell ? bellActions.isLoadingBell(entry.bell) : false}
                     />
                   );
