@@ -40,6 +40,7 @@ type ActionButton = {
   labelKey: string;
   onPress: (gameId: string, origin: string) => void;
   requiresActiveGame?: boolean;
+  requiresStartedGame?: boolean;
   allowsAdminWhenInactive?: boolean;
   featureFlag?: (typeof FeatureFlagSlugs)[keyof typeof FeatureFlagSlugs];
 };
@@ -74,7 +75,7 @@ const ACTION_BUTTONS: ActionButton[] = [
     key: "results",
     icon: "trophy-outline",
     labelKey: "actions.results",
-    requiresActiveGame: true,
+    requiresStartedGame: true,
     featureFlag: FeatureFlagSlugs.RESULTS,
     onPress: (gameId, origin) =>
       goTo(origin, `/(pages)/(user)/results?gameId=${gameId}`),
@@ -259,6 +260,7 @@ export default function GamePage() {
       labelKey,
       onPress,
       requiresActiveGame,
+      requiresStartedGame,
       allowsAdminWhenInactive,
       featureFlag,
     }) => ({
@@ -273,6 +275,7 @@ export default function GamePage() {
             (requiresActiveGame === true &&
               !isActiveGame &&
               !(allowsAdminWhenInactive && isAdmin)) ||
+            (requiresStartedGame === true && !gameSchedule.acceptsResults) ||
             (featureFlag !== undefined && !isFeatureEnabled(featureFlag)),
       onPress:
         key === "timer" ? handleTimerPress : () => onPress(gameId, selfHref),

@@ -38,7 +38,7 @@ flags), and a table-bell bar pinned to the bottom of the screen.
 
 | Type | Fields | Meaning |
 | --- | --- | --- |
-| `ActionButton` | `key: string`, `icon: React.ComponentProps<typeof Ionicons>["name"]`, `labelKey: string`, `onPress: (gameId: string, origin: string) => void`, `requiresActiveGame?: boolean`, `featureFlag?: (typeof FeatureFlagSlugs)[keyof typeof FeatureFlagSlugs]` | The screen's static description of one action tile: its icon/label, navigation handler, and the two gating conditions (must be the active game / must have a feature flag enabled) evaluated against player and game state. Translated and resolved into a [`GameAction`](../../../lib/components/game/GameActionRow.md) at render time. |
+| `ActionButton` | `key: string`, `icon: React.ComponentProps<typeof Ionicons>["name"]`, `labelKey: string`, `onPress: (gameId: string, origin: string) => void`, `requiresActiveGame?: boolean`, `requiresStartedGame?: boolean`, `featureFlag?: (typeof FeatureFlagSlugs)[keyof typeof FeatureFlagSlugs]` | The screen's static description of one action tile: its icon/label, navigation handler, and the gating conditions (must be the active game / must have started, i.e. accept results / must have a feature flag enabled) evaluated against player and game state. Translated and resolved into a [`GameAction`](../../../lib/components/game/GameActionRow.md) at render time. |
 
 ### Module constants
 
@@ -89,10 +89,13 @@ finished → `success`, active → `info`, otherwise → `neutral`.
 
 ### Action button gating
 
-Each entry in `ACTION_BUTTONS` declares `requiresActiveGame?` and
-`featureFlag?`; a button is disabled if the player has no table yet
+Each entry in `ACTION_BUTTONS` declares `requiresActiveGame?`,
+`requiresStartedGame?` and `featureFlag?`; a button is disabled if the player has no table yet
 (except "rules"/"lottery", which don't need one), the game isn't the
-currently active one but the action requires it, or its feature flag
+currently active one but the action requires it, the game hasn't started
+but the action sets `requiresStartedGame` ("results", which stays open
+after the next event begins — see `acceptsResults` in
+[`useGameScheduleInfo`](../../../lib/hooks/useGameScheduleInfo.md)), or its feature flag
 ([`useFeatureFlags`](../../../lib/feature-flags/useFeatureFlags.md)) is off.
 
 The "timer" tile is the one exception: while the device is offline

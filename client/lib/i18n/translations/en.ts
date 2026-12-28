@@ -456,7 +456,7 @@ const translations = {
       cancel: "Discard",
     },
     tableHeader: "Table {n}",
-    notActiveGame: "Results can only be edited for the currently active game.",
+    notStartedGame: "Results can be entered once the game has started.",
     sigRequiredTitle: "Signatures Required",
     sigRequiredMessage:
       "Please collect all 4 signatures from your fellow players using the signature button before submitting.",

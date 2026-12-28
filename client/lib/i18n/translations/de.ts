@@ -458,8 +458,8 @@ const translations = {
       cancel: "Verwerfen",
     },
     tableHeader: "Tisch {n}",
-    notActiveGame:
-      "Ergebnisse können nur für das aktive Spiel bearbeitet werden.",
+    notStartedGame:
+      "Ergebnisse können eingetragen werden, sobald das Spiel begonnen hat.",
     sigRequiredTitle: "Unterschriften erforderlich",
     sigRequiredMessage:
       "Bitte sammle vor dem Einreichen alle 4 Unterschriften über den Unterschriften-Button.",

@@ -78,7 +78,7 @@ Returns a copy of `arr` padded with `fill` up to `length` (or truncated if longe
 
 ### `gateMessage: string` / `gateReady: boolean`
 
-`gateMessage` is a `useMemo` that explains, in priority order, why the result can't be submitted yet: already submitted (`gateSubmitted`), the game isn't active (`notActiveGame`), everything is in place (`gateReady`), or otherwise a comma-joined list of what's still missing (scores/placements/signatures, via `gateMissingPrefix`). `gateReady` (`isSubmitted || resultReady`, where `resultReady` mirrors `canSave`/`canSubmit`'s conditions without the `isActiveGame`/`isSubmitted` gates) just picks the hint's ink color. This text sits above the submit button. The button is disabled and dimmed whenever `canSubmit` is false (including while any of the four signatures are missing), or while saving or submitting.
+`gateMessage` is a `useMemo` that explains, in priority order, why the result can't be submitted yet: already submitted (`gateSubmitted`), the game hasn't started yet (`notStartedGame`), everything is in place (`gateReady`), or otherwise a comma-joined list of what's still missing (scores/placements/signatures, via `gateMissingPrefix`). `gateReady` (`isSubmitted || resultReady`, where `resultReady` mirrors `canSave`/`canSubmit`'s conditions without the `acceptsResults`/`isSubmitted` gates) just picks the hint's ink color. This text sits above the submit button. The button is disabled and dimmed whenever `canSubmit` is false (including while any of the four signatures are missing), or while saving or submitting.
 
 ### `handleBack(): void`
 
@@ -120,17 +120,26 @@ The note is exempt — it is not part of what the placement/score signatures
 attest to, and editing it does not reset them.
 
 `canSign` (whether a signature button does anything) is exactly `canSave`:
-the game is active, the result is not submitted, and the placements/scores
+the game accepts results, the result is not submitted, and the placements/scores
 currently form a valid, conflict-free combination. There is no
 "someone already signed, so let the rest sign regardless" exemption any
 more — that only existed because signing used to freeze the inputs.
+
+### Late entry
+
+`acceptsResults` comes from
+[`useGameScheduleInfo`](../../../lib/hooks/useGameScheduleInfo.md): the game
+is active, finished, or scheduled before the active item. A table that is
+still signing when the next event starts can therefore finish its entry;
+only games that haven't started yet are locked. Submission is what closes a
+result, not the schedule moving on.
 
 ### Save vs. submit
 
 `canSave` requires all placements set, all scores valid non-negative
 numbers, a valid placement combination
 ([`isValidPlacementCombo`](../../../lib/utils/placements.md)), no
-score/placement conflict, the game being active, and not already
+score/placement conflict, the game accepting results, and not already
 submitted. `canSubmit` additionally requires **all four** signatures — there
 is no 3-signatures-plus-a-note alternative; every player at the table signs
 or the result cannot be submitted. `handleSubmit` always tries to save
@@ -239,6 +248,7 @@ A `useEffect` keyed on `[existingResult, seedForm]` seeds the form (via `seedFor
 
 ## Related
 
+- [`lib/hooks/useGameScheduleInfo.ts`](../../../lib/hooks/useGameScheduleInfo.md) — title and the `acceptsResults` gate
 - [`lib/components/results/PlayerResultRow.tsx`](../../../lib/components/results/PlayerResultRow.md)
 - [`lib/components/ui/Badge.tsx`](../../../lib/components/ui/Badge.md) — entry-status badge (`entryOpen`/`submitted`) next to the back button
 - [`lib/components/game/GameHeader.tsx`](../../../lib/components/game/GameHeader.md) — the screen's hero header

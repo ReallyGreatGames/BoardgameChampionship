@@ -14,7 +14,6 @@ import { usePlayerTable } from "@/lib/hooks/usePlayerTable";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { NO_SIGNATURE, type Result } from "@/lib/models/result";
 import { useResultStore } from "@/lib/stores/appwrite/result-store";
-import { useScheduleStore } from "@/lib/stores/appwrite/schedule-store";
 import { useTableStore } from "@/lib/stores/appwrite/table-store";
 import { inset, space } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
@@ -56,8 +55,8 @@ export default function ResultsPage() {
   const { confirm } = useDialog();
   const navigation = useNavigation();
   const game = useGameScheduleInfo(gameId);
+  const acceptsResults = game.acceptsResults;
   const resultStore = useResultStore();
-  const scheduleStore = useScheduleStore();
   const tableNumber = usePlayerTable(gameId);
   const tables = useTableStore((s) => s.collection);
 
@@ -69,11 +68,6 @@ export default function ResultsPage() {
     });
     return entry?.players ?? [];
   }, [tables, gameId, tableNumber]);
-
-  const isActiveGame = useMemo(
-    () => scheduleStore.collection.find((s) => s.isActive)?.gameId === gameId,
-    [scheduleStore.collection, gameId],
-  );
 
   const existingResult = useMemo(
     () =>
@@ -194,9 +188,9 @@ export default function ResultsPage() {
     placementComboValid &&
     !scoreConflict &&
     !isSubmitted &&
-    isActiveGame;
+    acceptsResults;
 
-  const canSubmit = !isSubmitted && isActiveGame && signatureCount === PLAYER_COUNT;
+  const canSubmit = !isSubmitted && acceptsResults && signatureCount === PLAYER_COUNT;
 
   const canSign = canSave;
 
@@ -218,8 +212,8 @@ export default function ResultsPage() {
     if (isSubmitted) {
       return t("gateSubmitted");
     }
-    if (!isActiveGame) {
-      return t("notActiveGame");
+    if (!acceptsResults) {
+      return t("notStartedGame");
     }
     if (resultReady) {
       return t("gateReady");
@@ -238,7 +232,7 @@ export default function ResultsPage() {
       messages.push(t(`gateMissingSignatures${PLAYER_COUNT - signatureCount}`));
     }
     return messages.join(" ");
-  }, [isSubmitted, isActiveGame, resultReady, allScoresValid, allPlacementsSet, placementComboValid, scoreConflict, signatureCount, t]);
+  }, [isSubmitted, acceptsResults, resultReady, allScoresValid, allPlacementsSet, placementComboValid, scoreConflict, signatureCount, t]);
 
   const gateReady = isSubmitted || resultReady;
 
