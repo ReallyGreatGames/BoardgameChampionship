@@ -15,6 +15,7 @@ import { inset, space } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
 import { ui } from "@/lib/theme/ui";
 import { getLotteryPhotosForGame } from "@/lib/utils/lottery";
+import { isTableExcluded } from "@/lib/utils/lottery-table-rules";
 import { getOptionsLotteriesForGame, getResultForTable } from "@/lib/utils/options-lottery";
 import { goBackTo, goTo } from "@/lib/utils/navigation";
 import { localizeOptionText, localizeText } from "@/lib/i18n/content";
@@ -75,6 +76,10 @@ function OptionsLotterySection({
         <Text style={styles.optionsPending}>{t("notPulledYet")}</Text>
       ) : playerTable === null ? (
         <Text style={styles.optionsPending}>{t("notAssignedToTable")}</Text>
+      ) : !result ? (
+        <Text style={styles.optionsPending}>
+          {isTableExcluded(instance, playerTable) ? t("tableExcluded") : t("notPulledYet")}
+        </Text>
       ) : (
         pulledOptions.map((option, i) => (
           <View key={`${option?.id ?? "?"}-${i}`} style={styles.optionsResultItem}>

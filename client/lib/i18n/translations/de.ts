@@ -787,10 +787,10 @@ const translations = {
     removeOptionBlocked:
       "Kann nicht entfernt werden — wird noch in einem gezogenen Ergebnis verwendet. Zuerst neu ziehen.",
     save: "Speichern",
-    pull: "Für alle Tische ziehen",
+    pull: "Ergebnisse ziehen",
     rePullConfirm: {
       title: "Ergebnisse neu ziehen?",
-      message: "Dies überschreibt das aktuelle Ergebnis jedes Tisches.",
+      message: "Dies überschreibt das aktuelle Ergebnis jedes Tisches. Tische mit festem Ergebnis erhalten es wieder.",
       confirm: "Ziehen",
       cancel: "Abbrechen",
     },
@@ -820,7 +820,31 @@ const translations = {
     notPulledYet: "Noch nicht gezogen",
     empty: "Noch keine Optionen-Auslosungen",
     notAssignedToTable: "Du bist noch keinem Tisch zugeordnet.",
+    saveBeforePull: "Speichere deine Änderungen, bevor du ziehst.",
+    tableExcluded: "Dein Tisch nimmt an dieser Auslosung nicht teil.",
+    tableRules: {
+      title: "Tischregeln",
+      description:
+        "Optional: besondere Regeln für bestimmte Tische. Alle anderen Tische werden normal gelost.",
+      add: "Regel hinzufügen",
+      remove: "Regel entfernen",
+      noTables: "Regeln sind möglich, sobald dieses Spiel Tische hat.",
+      exclude: "Nicht losen",
+      fixed: "Festes Ergebnis",
+      weights: "Eigene Gewichtung",
+      excludeHint: "Diese Tische erhalten kein Ergebnis.",
+      fixedHint: "Diese Tische erhalten bei jeder Ziehung dieses Ergebnis.",
+      weightsHint:
+        "Diese Tische werden mit eigener Gewichtung gelost. Eine Option mit 0 wird nie gezogen.",
+      weightFor: "Gewichtung für {{title}}",
+    },
     errors: {
+      "rule-no-tables": "Jede Tischregel braucht mindestens einen Tisch.",
+      "rule-duplicate-table": "Ein Tisch kann nur eine Regel haben.",
+      "rule-invalid-fixed": "Wähle so viele feste Ergebnisse aus, wie es Ziehungen pro Tisch gibt.",
+      "rule-invalid-weight": "Gewichtungen in Tischregeln müssen ganze Zahlen ab 0 sein.",
+      "rule-insufficient-weights":
+        "Eine Tischregel hat zu wenige Optionen mit einer Gewichtung über 0 für die Ziehungen pro Tisch.",
       "no-options": "Mindestens eine Option hinzufügen.",
       "invalid-pulls-per-table":
         "Ziehungen pro Tisch muss eine ganze Zahl ≥ 1 sein.",

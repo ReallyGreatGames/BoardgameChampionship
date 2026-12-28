@@ -16,6 +16,16 @@ export type LotteryTableResult = {
   optionIds: string[];
 };
 
+export type LotteryTableRuleKind = "exclude" | "fixed" | "weights";
+
+export type LotteryTableRule = {
+  id: string;
+  kind: LotteryTableRuleKind;
+  tables: number[];
+  optionIds: string[];
+  weights: Record<string, number>;
+};
+
 export type OptionsLotteryRow = {
   gameId: string;
   name: string;
@@ -23,9 +33,11 @@ export type OptionsLotteryRow = {
   sameForAllTables: boolean;
   optionsJson: string;
   resultsJson: string;
+  tableRulesJson?: string | null;
 } & Models.Document;
 
-export type OptionsLottery = Omit<OptionsLotteryRow, "optionsJson" | "resultsJson"> & {
+export type OptionsLottery = Omit<OptionsLotteryRow, "optionsJson" | "resultsJson" | "tableRulesJson"> & {
   options: LotteryOption[];
   results: LotteryTableResult[];
+  tableRules: LotteryTableRule[];
 };

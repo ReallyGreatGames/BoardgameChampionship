@@ -11,8 +11,8 @@
 
 Admin-only screen for both creating a new options lottery and managing an
 existing one: name, `pullsPerTable`, a "same result for all tables" switch,
-the option pool (title, optional description, weight, maxPerTable), save,
-pull-for-all-tables, a button to the full-screen results board, and a
+the option pool (title, optional description, weight, maxPerTable), special
+rules for certain tables, save, pull, manual assignment, a button to the full-screen results board, and a
 danger row with "delete draws" (clear the results, keep the lottery) and
 "delete" (the whole lottery) side by side.
 
@@ -36,7 +36,7 @@ The actual form: name/pullsPerTable fields, the option-row list with add/remove,
 | `draft` | `string \| undefined` | Fresh id minted by `lottery-add.tsx` for a new-instance attempt; preserved through the create→edit-mode redirect. |
 | `from` | `string \| undefined` | Where "back" should return to, forwarded from whichever screen navigated here (see "How it works" on [`lottery-add.tsx`](lottery-add.md#why-from-exists)); carried through the create→edit-mode redirect alongside `draft`. |
 | `instance` | `OptionsLottery \| null` | The parsed existing instance being edited, or `null` in create mode. |
-| `tableNumbers` | `number[]` | Every table number for this game, used for "pull for all tables" and to disable Pull when there are no tables yet. |
+| `tableNumbers` | `number[]` | Every table number for this game, used for the draw, the table pickers, and to disable Pull when there are no tables yet. |
 | `colors` | `ReturnType<typeof useTheme>["colors"]` | Current theme colors. |
 | `styles` | `ReturnType<typeof makeStyles>` | Shared stylesheet. |
 | `backToLottery` | `() => void` | Pops the recorded origin via [`goBackTo`](../../../lib/utils/navigation.md), falling back to the `from` query param and then the lottery list; used by the back button and after a successful delete. The non-admin bounce returns expo-router's `<Redirect>` instead, since a render-phase redirect must not consume a back-history entry. |
@@ -55,7 +55,7 @@ If editing an existing `instance` and `actions.canRemoveOption(instance, id)` is
 
 ### `handleSave(): Promise<void>`
 
-No-ops if `validationError` is set. Otherwise builds a `LotteryConfigInput` (`{ name, pullsPerTable: pullsPerTableNumber, sameForAllTables, options }`) and either calls `actions.update(instance, config)` (editing) or `actions.create(gameId, config)` (creating); on successful create, replaces the route to the same screen with the new `instanceId` attached (keeping `draft` so the form doesn't remount — see "How it works").
+No-ops if `validationError` is set. Otherwise builds a `LotteryConfigInput` (`{ name, pullsPerTable: pullsPerTableNumber, sameForAllTables, options, tableRules }`) and either calls `actions.update(instance, config)` (editing) or `actions.create(gameId, config)` (creating); on successful create, replaces the route to the same screen with the new `instanceId` attached (keeping `draft` so the form doesn't remount — see "How it works").
 
 ### `handlePull(): Promise<void>`
 
@@ -90,6 +90,12 @@ Builds all form/card/button styles from theme colors; memoized via `useMemo` on 
   [`validateLotteryConfig`](../../../lib/utils/lottery-draw.md) disables
   Save and shows a translated error (`lotteryOptions.errors.<code>`) while
   the config isn't drawable.
+- [`TableRulesEditor`](../../../lib/components/lottery/TableRulesEditor.md)
+  edits `tableRules` in local state; they are saved with the rest of the form.
+  Removing an option also removes it from the rules.
+- Pull uses the saved configuration. While pulls per table, the shared switch,
+  options or rules differ from it (`hasUnsavedDrawSettings`), Pull is disabled
+  with a hint, so a draw can't silently ignore a rule that wasn't saved.
 - Removing an option row that's still referenced by an existing result is
   blocked (`useOptionsLotteryActions().canRemoveOption`) with an
   explanatory dialog instead of silently failing later on save.
@@ -97,7 +103,7 @@ Builds all form/card/button styles from theme colors; memoized via `useMemo` on 
   the same route with the new `instanceId` — this switches the screen into
   edit mode (revealing Pull/Delete) without leaving a stale create-mode
   entry in the navigation stack.
-- "Pull for all tables" reads every table number for this game from
+- Pull reads every table number for this game from
   [`useTableStore`](../../../lib/stores/appwrite/table-store.md) (matching
   the `game.$id === gameId` filter used elsewhere, e.g.
   [`usePlayerTable`](../../../lib/hooks/usePlayerTable.md)), confirms
@@ -124,7 +130,7 @@ Builds all form/card/button styles from theme colors; memoized via `useMemo` on 
 
 ### Validation-gated Save
 
-`validationError` (`useMemo`, deps `[options, pullsPerTableNumber]`) runs `validateLotteryConfig` on every options/pulls-per-table change; a non-null result disables Save and Pull and renders a translated error string (`t(\`errors.${validationError.code}\`, validationError.meta)`) — this keeps the form from ever submitting a config the draw algorithm couldn't actually resolve (e.g. not enough total weight/capacity to satisfy `pullsPerTable` across all tables).
+`validationError` (`useMemo`, deps `[options, pullsPerTableNumber, tableRules]`) runs `validateLotteryConfig` and then [`validateTableRules`](../../../lib/utils/lottery-table-rules.md) on every options/pulls-per-table change; a non-null result disables Save and Pull and renders a translated error string (`t(\`errors.${validationError.code}\`, validationError.meta)`) — this keeps the form from ever submitting a config the draw algorithm couldn't actually resolve (e.g. not enough total weight/capacity to satisfy `pullsPerTable` across all tables).
 
 ## Related
 

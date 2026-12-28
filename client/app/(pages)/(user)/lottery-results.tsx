@@ -3,9 +3,12 @@ import { useTheme } from "@/lib/bootstrap/ThemeProvider";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { LotteryOption, OptionsLottery } from "@/lib/models/options-lottery";
 import { useOptionsLotteryStore } from "@/lib/stores/appwrite/options-lottery-store";
+import { useTableStore } from "@/lib/stores/appwrite/table-store";
 import { inset, space } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
 import { ui } from "@/lib/theme/ui";
+import { resolveGameId } from "@/lib/utils";
+import { hasSameResultEverywhere } from "@/lib/utils/lottery-table-rules";
 import { getOptionsLotteriesForGame } from "@/lib/utils/options-lottery";
 import { goBackTo } from "@/lib/utils/navigation";
 import { localizeOptionText, localizeText } from "@/lib/i18n/content";
@@ -58,6 +61,7 @@ export default function LotteryResultsScreen() {
   const { t, i18n } = useTranslation(["lotteryOptions"]);
   const { t: tMenu } = useTranslation(["menu"]);
   const rows = useOptionsLotteryStore((s) => s.collection);
+  const tables = useTableStore((s) => s.collection);
 
   const pulledInstances = useMemo(
     () =>
@@ -65,13 +69,20 @@ export default function LotteryResultsScreen() {
     [rows, gameId],
   );
 
-  const sharedInstances = useMemo(
-    () => pulledInstances.filter((instance) => instance.sameForAllTables),
-    [pulledInstances],
-  );
+  const sharedInstances = useMemo(() => {
+    const tableNumbers = tables
+      .filter((table) => resolveGameId(table.game) === gameId)
+      .map((table) => table.tableNumber);
+    return pulledInstances.filter(
+      (instance) =>
+        instance.sameForAllTables && hasSameResultEverywhere(instance, tableNumbers),
+    );
+  }, [pulledInstances, tables, gameId]);
 
   const tableCards = useMemo(() => {
-    const perTableInstances = pulledInstances.filter((instance) => !instance.sameForAllTables);
+    const perTableInstances = pulledInstances.filter(
+      (instance) => !sharedInstances.includes(instance),
+    );
     const byTable = new Map<number, { titles: string[]; descriptions: string[] }>();
     for (const instance of perTableInstances) {
       for (const result of instance.results) {
@@ -92,7 +103,7 @@ export default function LotteryResultsScreen() {
       descriptions: entry.descriptions.join(" · "),
     }));
     return cards.sort((a, b) => a.table - b.table);
-  }, [pulledInstances, i18n.language]);
+  }, [pulledInstances, sharedInstances, i18n.language]);
 
   const handleClose = () =>
     goBackTo(from ?? `/(pages)/(user)/lottery?gameId=${gameId}`);

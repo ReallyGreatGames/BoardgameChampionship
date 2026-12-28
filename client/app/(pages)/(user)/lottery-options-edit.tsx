@@ -1,6 +1,9 @@
 import { ID } from "@/lib/appwrite";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/bootstrap/ThemeProvider";
+import { OptionPicker } from "@/lib/components/lottery/OptionPicker";
+import { TablePicker } from "@/lib/components/lottery/TablePicker";
+import { TableRulesEditor } from "@/lib/components/lottery/TableRulesEditor";
 import { BackButton } from "@/lib/components/ui/BackButton";
 import { useDialog } from "@/lib/components/ui/Dialog";
 import {
@@ -8,13 +11,18 @@ import {
   useOptionsLotteryActions,
 } from "@/lib/hooks/useOptionsLotteryActions";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
-import { LotteryOption, OptionsLottery } from "@/lib/models/options-lottery";
+import { LotteryOption, LotteryTableRule, OptionsLottery } from "@/lib/models/options-lottery";
 import { useOptionsLotteryStore } from "@/lib/stores/appwrite/options-lottery-store";
 import { useTableStore } from "@/lib/stores/appwrite/table-store";
 import { inset } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
 import { ui } from "@/lib/theme/ui";
-import { isValidManualResult, validateLotteryConfig } from "@/lib/utils/lottery-draw";
+import { validateLotteryConfig } from "@/lib/utils/lottery-draw";
+import {
+  isValidManualResult,
+  removeOptionFromRules,
+  validateTableRules,
+} from "@/lib/utils/lottery-table-rules";
 import { getResultForTable, parseOptionsLottery } from "@/lib/utils/options-lottery";
 import { goBackTo, goTo } from "@/lib/utils/navigation";
 import { Ionicons } from "@expo/vector-icons";
@@ -32,7 +40,7 @@ import {
   View,
 } from "react-native";
 import { resolveGameId } from "@/lib/utils";
-import { localizeOptionText, readLocalizedText, writeLocalizedText } from "@/lib/i18n/content";
+import { readLocalizedText, writeLocalizedText } from "@/lib/i18n/content";
 
 function emptyOption(): LotteryOption {
   return { id: ID.unique(), title: "", description: "", weight: 1, maxPerTable: 1 };
@@ -61,7 +69,8 @@ export default function LotteryOptionsEditScreen() {
     () =>
       tables
         .filter((tbl) => resolveGameId(tbl.game) === gameId)
-        .map((tbl) => tbl.tableNumber),
+        .map((tbl) => tbl.tableNumber)
+        .sort((a, b) => a - b),
     [tables, gameId],
   );
 
@@ -114,7 +123,7 @@ function LotteryOptionsEditForm({
   styles: ReturnType<typeof makeStyles>;
   backToLottery: () => void;
 }) {
-  const { t, i18n } = useTranslation(["lotteryOptions"]);
+  const { t } = useTranslation(["lotteryOptions"]);
   const { confirm } = useDialog();
   const actions = useOptionsLotteryActions();
 
@@ -129,14 +138,27 @@ function LotteryOptionsEditForm({
   const [pullsPerTable, setPullsPerTable] = useState(String(instance?.pullsPerTable ?? 1));
   const [sameForAllTables, setSameForAllTables] = useState(instance?.sameForAllTables ?? false);
   const [options, setOptions] = useState<LotteryOption[]>(instance?.options ?? [emptyOption()]);
+  const [tableRules, setTableRules] = useState<LotteryTableRule[]>(instance?.tableRules ?? []);
   const [selectedTables, setSelectedTables] = useState<number[]>([]);
   const [manualOptionIds, setManualOptionIds] = useState<string[]>([]);
 
   const pullsPerTableNumber = parseInt(pullsPerTable, 10) || 0;
-  const validationError = useMemo(
-    () => validateLotteryConfig(options, pullsPerTableNumber),
-    [options, pullsPerTableNumber],
-  );
+  const validationError = useMemo(() => {
+    const configError = validateLotteryConfig(options, pullsPerTableNumber);
+    if (configError) {
+      return configError;
+    }
+    const code = validateTableRules(tableRules, options, pullsPerTableNumber);
+    return code ? { code, meta: undefined } : null;
+  }, [options, pullsPerTableNumber, tableRules]);
+  const hasUnsavedDrawSettings =
+    !!instance &&
+    (instance.pullsPerTable !== pullsPerTableNumber ||
+      instance.sameForAllTables !== sameForAllTables ||
+      JSON.stringify(instance.options) !== JSON.stringify(options) ||
+      JSON.stringify(instance.tableRules) !== JSON.stringify(tableRules));
+  const isPullDisabled =
+    !!validationError || hasUnsavedDrawSettings || tableNumbers.length === 0;
   // Assignments are persisted against the last saved configuration. Changes
   // to the form above must be saved before they can be assigned to tables.
   const assignmentOptions = instance?.options ?? options;
@@ -180,23 +202,6 @@ function LotteryOptionsEditForm({
     }
   }
 
-  function toggleManualOption(option: LotteryOption) {
-    setManualOptionIds((previous) => {
-      const count = previous.filter((id) => id === option.id).length;
-      if (count > 0) {
-        if (count < option.maxPerTable && previous.length < assignmentPullsPerTable) {
-          return [...previous, option.id];
-        }
-        const index = previous.lastIndexOf(option.id);
-        return previous.filter((_, i) => i !== index);
-      }
-      if (count >= option.maxPerTable || previous.length >= assignmentPullsPerTable) {
-        return previous;
-      }
-      return [...previous, option.id];
-    });
-  }
-
   async function removeOption(id: string) {
     if (instance && !actions.canRemoveOption(instance, id)) {
       await confirm({
@@ -207,6 +212,7 @@ function LotteryOptionsEditForm({
       return;
     }
     setOptions((prev) => prev.filter((o) => o.id !== id));
+    setTableRules((prev) => removeOptionFromRules(prev, id));
   }
 
   async function handleSave() {
@@ -218,6 +224,7 @@ function LotteryOptionsEditForm({
       pullsPerTable: pullsPerTableNumber,
       sameForAllTables,
       options,
+      tableRules,
     };
     if (instance) {
       await actions.update(instance, config);
@@ -409,6 +416,14 @@ function LotteryOptionsEditForm({
           <Text style={styles.addOptionText}>{t("addOption")}</Text>
         </Pressable>
 
+        <TableRulesEditor
+          rules={tableRules}
+          options={options}
+          pullsPerTable={pullsPerTableNumber}
+          tableNumbers={tableNumbers}
+          onChange={setTableRules}
+        />
+
         {validationError && (
           <Text style={styles.errorText}>
             {String(t(`errors.${validationError.code}`, validationError.meta as any))}
@@ -432,12 +447,10 @@ function LotteryOptionsEditForm({
             <Pressable
               style={[
                 styles.pullBtn,
-                (!!validationError || tableNumbers.length === 0) && styles.saveBtnDisabled,
+                isPullDisabled && styles.saveBtnDisabled,
               ]}
               onPress={handlePull}
-              disabled={
-                !!validationError || actions.isPulling(instance.$id) || tableNumbers.length === 0
-              }
+              disabled={isPullDisabled || actions.isPulling(instance.$id)}
             >
               {actions.isPulling(instance.$id) ? (
                 <ActivityIndicator size="small" color={colors.onAccent} />
@@ -445,6 +458,10 @@ function LotteryOptionsEditForm({
                 <Text style={styles.saveBtnText}>{t("pull")}</Text>
               )}
             </Pressable>
+
+            {hasUnsavedDrawSettings && !validationError && (
+              <Text style={styles.manualDescription}>{t("saveBeforePull")}</Text>
+            )}
 
             <View style={styles.dangerRow}>
               <Pressable
@@ -478,52 +495,19 @@ function LotteryOptionsEditForm({
 
             <Text style={styles.sectionTitle}>{t("manualAssignSectionTitle")}</Text>
             <Text style={styles.manualDescription}>{t("manualAssignDescription")}</Text>
-            <View style={styles.tablePicker}>
-              {tableNumbers.map((table) => {
-                const selected = selectedTables.includes(table);
-                return (
-                  <Pressable
-                    key={table}
-                    style={[styles.tableButton, selected && styles.tableButtonSelected]}
-                    onPress={() => toggleTable(table)}
-                  >
-                    <Text style={[styles.tableButtonText, selected && styles.tableButtonTextSelected]}>
-                      {t("manualTable", { table })}
-                    </Text>
-                  </Pressable>
-                );
-              })}
-            </View>
+            <TablePicker
+              tables={tableNumbers}
+              selected={selectedTables}
+              onToggle={toggleTable}
+            />
             {selectedTables.length > 0 && (
               <>
-                <Text style={styles.manualSelectionLabel}>
-                  {t("manualSelectionCount", {
-                    selected: manualOptionIds.length,
-                    total: assignmentPullsPerTable,
-                  })}
-                </Text>
-                <View style={styles.manualOptions}>
-                  {assignmentOptions.map((option) => {
-                    const selectedCount = manualOptionIds.filter((id) => id === option.id).length;
-                    return (
-                      <Pressable
-                        key={option.id}
-                        style={[
-                          styles.manualOption,
-                          selectedCount > 0 && styles.manualOptionSelected,
-                        ]}
-                        onPress={() => toggleManualOption(option)}
-                      >
-                        <Text style={styles.manualOptionText}>
-                          {localizeOptionText(option.title, option.titleTranslations, i18n.language)}
-                        </Text>
-                        {selectedCount > 0 && (
-                          <Text style={styles.manualOptionCount}>×{selectedCount}</Text>
-                        )}
-                      </Pressable>
-                    );
-                  })}
-                </View>
+                <OptionPicker
+                  options={assignmentOptions}
+                  total={assignmentPullsPerTable}
+                  value={manualOptionIds}
+                  onChange={setManualOptionIds}
+                />
                 <Pressable
                   style={[
                     styles.manualAssignBtn,
@@ -697,58 +681,6 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     manualDescription: {
       ...type.bodySmall,
       color: colors.textSecondary,
-    },
-    tablePicker: {
-      flexDirection: "row",
-      flexWrap: "wrap",
-      gap: inset.tight,
-    },
-    tableButton: {
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: ui.buttonRadius,
-      paddingHorizontal: 12,
-      paddingVertical: 8,
-    },
-    tableButtonSelected: {
-      backgroundColor: colors.primary,
-      borderColor: colors.primary,
-    },
-    tableButtonText: {
-      ...type.button,
-      color: colors.primary,
-    },
-    tableButtonTextSelected: {
-      color: colors.onAccent,
-    },
-    manualSelectionLabel: {
-      ...type.bodySmall,
-      color: colors.textMuted,
-    },
-    manualOptions: {
-      gap: inset.tight,
-    },
-    manualOption: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      alignItems: "center",
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: ui.buttonRadius,
-      paddingHorizontal: 12,
-      paddingVertical: 10,
-    },
-    manualOptionSelected: {
-      borderColor: colors.primary,
-      backgroundColor: colors.surfaceHigh,
-    },
-    manualOptionText: {
-      ...type.button,
-      color: colors.text,
-    },
-    manualOptionCount: {
-      ...type.button,
-      color: colors.primary,
     },
     manualAssignBtn: {
       backgroundColor: colors.primary,

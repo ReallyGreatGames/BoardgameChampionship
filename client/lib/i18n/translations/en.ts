@@ -780,10 +780,10 @@ const translations = {
     removeOptionBlocked:
       "Can't remove — still used in a pulled result. Re-pull first.",
     save: "Save",
-    pull: "Pull for All Tables",
+    pull: "Pull Results",
     rePullConfirm: {
       title: "Re-pull results?",
-      message: "This overwrites every table's current result.",
+      message: "This overwrites every table's current result. Tables with a fixed result get it again.",
       confirm: "Pull",
       cancel: "Cancel",
     },
@@ -812,7 +812,29 @@ const translations = {
     notPulledYet: "Not pulled yet",
     empty: "No options drawings yet",
     notAssignedToTable: "You're not assigned to a table yet.",
+    saveBeforePull: "Save your changes before pulling.",
+    tableExcluded: "Your table doesn't take part in this drawing.",
+    tableRules: {
+      title: "Table Rules",
+      description: "Optional: special rules for certain tables. All other tables are drawn normally.",
+      add: "Add rule",
+      remove: "Remove rule",
+      noTables: "Rules can be added once this game has tables.",
+      exclude: "Not drawn",
+      fixed: "Fixed result",
+      weights: "Own weights",
+      excludeHint: "These tables get no result.",
+      fixedHint: "These tables always get this result, on every pull.",
+      weightsHint: "These tables are drawn with their own weights. An option with 0 is never drawn.",
+      weightFor: "Weight for {{title}}",
+    },
     errors: {
+      "rule-no-tables": "Every table rule needs at least one table.",
+      "rule-duplicate-table": "A table can only have one rule.",
+      "rule-invalid-fixed": "Choose as many fixed results as there are pulls per table.",
+      "rule-invalid-weight": "Weights in table rules must be whole numbers of 0 or more.",
+      "rule-insufficient-weights":
+        "A table rule has too few options with a weight above 0 for the pulls per table.",
       "no-options": "Add at least one option.",
       "invalid-pulls-per-table":
         "Pulls per table must be a whole number of at least 1.",

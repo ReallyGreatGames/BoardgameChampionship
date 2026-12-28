@@ -17,7 +17,7 @@ Takes no parameters. Wires together [`useAuth`](../auth.md) (`isAdmin`),
 [`useOptionsLotteryStore`](../stores/appwrite/options-lottery-store.md),
 [`useDialog`](../components/ui/Dialog.md), and three local loading flags
 (`saving`, `pullingId`, `deletingId`, `clearingId`). `LotteryConfigInput` is
-`{ name: string; pullsPerTable: number; sameForAllTables: boolean; options: LotteryOption[] }`,
+`{ name: string; pullsPerTable: number; sameForAllTables: boolean; options: LotteryOption[]; tableRules: LotteryTableRule[] }`,
 the shape a caller edits in the config form before it's serialized for
 storage. Returns:
 
@@ -28,7 +28,7 @@ storage. Returns:
 | `canRemoveOption` | `(instance: OptionsLottery, optionId: string) => boolean` | `true` if no existing `LotteryTableResult` in `instance.results` references `optionId` — used to disable removing an option that's already been drawn. |
 | `create` | `(gameId: string, config: LotteryConfigInput) => Promise<OptionsLottery \| null>` | Returns `null` immediately if not admin or `validateLotteryConfig` rejects the config. Otherwise creates a new row (`resultsJson: "[]"`, i.e. no draw yet), tracking `saving`, and returns the parsed `OptionsLottery` on success or `null` if the store write failed. |
 | `update` | `(instance: OptionsLottery, config: LotteryConfigInput) => Promise<boolean>` | Returns `false` if not admin, the config fails validation, or the new `config.options` would drop an option id still referenced by `instance.results` (see How it works). Otherwise writes the updated name/pullsPerTable/options, tracking `saving`, and returns whether the store update succeeded. |
-| `pull` | `(instance: OptionsLottery, tableNumbers: number[], confirmOpts?: DialogOptions) => Promise<boolean>` | Returns `false` if not admin. If `instance.results` is non-empty and `confirmOpts` is given, confirms before overwriting. Computes a fresh draw with `computeDraw(instance.options, instance.pullsPerTable, tableNumbers, instance.sameForAllTables)` and writes it to `resultsJson`, tracking `pullingId`. Returns `false` (after showing an error dialog) if `computeDraw` throws, or the store update's success flag otherwise. |
+| `pull` | `(instance: OptionsLottery, tableNumbers: number[], confirmOpts?: DialogOptions) => Promise<boolean>` | Returns `false` if not admin. If `instance.results` is non-empty and `confirmOpts` is given, confirms before overwriting. Computes a fresh draw with `computeDraw(instance.options, instance.pullsPerTable, tableNumbers, instance.sameForAllTables, instance.tableRules)` and writes it to `resultsJson`, tracking `pullingId`. Returns `false` (after showing an error dialog) if `computeDraw` throws, or the store update's success flag otherwise. |
 | `clearResults` | `(instance: OptionsLottery, confirmOpts?: DialogOptions) => Promise<boolean>` | Returns `false` if not admin or `instance.results` is already empty. Optionally confirms, then writes `resultsJson: "[]"` — deleting every table's drawn result while keeping the lottery row, its name and its option pool — tracking `clearingId`, and returns the store update's success flag. |
 | `remove` | `(instance: OptionsLottery, confirmOpts?: DialogOptions) => Promise<boolean>` | Returns `false` if not admin. Optionally confirms, then deletes the entire lottery row (which cascades to every table's embedded result — see How it works), tracking `deletingId`, and returns the store delete's success flag. |
 | `isPulling` | `(id: string) => boolean` | `true` if `id` is the lottery instance currently mid-`pull`. |
@@ -37,7 +37,11 @@ storage. Returns:
 
 ## How it works
 
-- `create`/`update` re-validate via `validateLotteryConfig` before writing
+- `create`/`update` send `tableRulesJson` only when there are rules, or when
+  existing ones are removed. Appwrite rejects unknown columns, so drawings
+  without rules keep working before the column exists.
+- `create`/`update` re-validate via `validateLotteryConfig` and
+  [`validateTableRules`](../utils/lottery-table-rules.md) before writing
   (the config screen already validates inline for the Save-button-disabled
   state; this is a non-admin-safe backstop, not the primary UX).
 - `update` additionally refuses if any option still referenced by an

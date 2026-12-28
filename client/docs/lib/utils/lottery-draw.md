@@ -15,7 +15,7 @@ to every table, depending on `sameForAllTables`.
 | Export | Signature | Purpose |
 |---|---|---|
 | `validateLotteryConfig(options, pullsPerTable)` | `(LotteryOption[], number) => LotteryValidationError \| null` | Checks the config is drawable; returns an error code (for i18n lookup) or `null` |
-| `computeDraw(options, pullsPerTable, tableNumbers, sameForAllTables?)` | `(LotteryOption[], number, number[], boolean) => LotteryTableResult[]` | Computes a fresh draw. `sameForAllTables` defaults to `false` |
+| `computeDraw(options, pullsPerTable, tableNumbers, sameForAllTables?, tableRules?)` | `(LotteryOption[], number, number[], boolean, LotteryTableRule[]) => LotteryTableResult[]` | Computes a fresh draw. `sameForAllTables` defaults to `false` |
 | `LotteryValidationError` | Type | `{ code: "no-options" \| "invalid-pulls-per-table" \| "missing-title" \| "invalid-weight" \| "invalid-max-per-table" \| "insufficient-capacity"; meta? }` |
 
 ### `computeDraw` parameters
@@ -26,6 +26,7 @@ to every table, depending on `sameForAllTables`.
 | `pullsPerTable` | `number` | How many options each table receives. |
 | `tableNumbers` | `number[]` | Every table to produce a result for. |
 | `sameForAllTables` | `boolean` (default `false`) | `false` (default): apportion-and-deal mode — each table gets an independently-dealt hand, room-wide mix close to the weight ratio. `true`: shared mode — one hand is drawn via weighted-random selection and copied identically to every table. |
+| `tableRules` | `LotteryTableRule[]` (default `[]`) | Special rules for certain tables, see "Table rules". Invalid rules make it throw. |
 
 `LotteryValidationError` properties:
 
@@ -47,9 +48,22 @@ Validation rule per `code`:
 
 ## How it works
 
+### Table rules
+
+Tables named in a rule are taken out first: excluded ones get no result, fixed
+ones get their result, and those with own weights are drawn with
+`drawSharedHand` for each table. The remaining tables go through one of the two
+modes below among themselves, so the weights describe exactly those tables. If
+all tables were drawn and the fixed ones overwritten afterwards, the number of
+times an option comes up at the others would vary.
+
+Tables with own weights don't use apportionment because such a group is often
+just one table, for which it would always pick the highest weight. With
+`sameForAllTables` each such group shares one hand of its own.
+
 ### Default mode (`sameForAllTables: false`)
 
-1. **Apportion**: `totalSlots = tableNumbers.length * pullsPerTable` is split
+1. **Apportion**: `totalSlots` (tables without a rule × `pullsPerTable`) is split
    across options proportional to `weight`, using the largest-remainder
    method so the split stays as close to the configured ratio as integer
    math allows.

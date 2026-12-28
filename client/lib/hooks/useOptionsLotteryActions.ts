@@ -1,12 +1,12 @@
 import { useAuth } from "@/lib/auth";
 import { DialogOptions, useDialog } from "@/lib/components/ui/Dialog";
-import { LotteryOption, OptionsLottery } from "@/lib/models/options-lottery";
+import { LotteryOption, LotteryTableRule, OptionsLottery } from "@/lib/models/options-lottery";
 import { useOptionsLotteryStore } from "@/lib/stores/appwrite/options-lottery-store";
 import {
   computeDraw,
-  isValidManualResult,
   validateLotteryConfig,
 } from "@/lib/utils/lottery-draw";
+import { isValidManualResult, validateTableRules } from "@/lib/utils/lottery-table-rules";
 import {
   parseOptionsLottery,
   serializeOptions,
@@ -19,7 +19,15 @@ export type LotteryConfigInput = {
   pullsPerTable: number;
   sameForAllTables: boolean;
   options: LotteryOption[];
+  tableRules: LotteryTableRule[];
 };
+
+function isValidConfig(config: LotteryConfigInput): boolean {
+  return (
+    !validateLotteryConfig(config.options, config.pullsPerTable) &&
+    !validateTableRules(config.tableRules, config.options, config.pullsPerTable)
+  );
+}
 
 export function useOptionsLotteryActions() {
   const { isAdmin } = useAuth();
@@ -39,7 +47,7 @@ export function useOptionsLotteryActions() {
     gameId: string,
     config: LotteryConfigInput,
   ): Promise<OptionsLottery | null> {
-    if (!isAdmin || validateLotteryConfig(config.options, config.pullsPerTable)) {
+    if (!isAdmin || !isValidConfig(config)) {
       return null;
     }
     setSaving(true);
@@ -51,6 +59,9 @@ export function useOptionsLotteryActions() {
         sameForAllTables: config.sameForAllTables,
         optionsJson: serializeOptions(config.options),
         resultsJson: "[]",
+        ...(config.tableRules.length > 0 && {
+          tableRulesJson: JSON.stringify(config.tableRules),
+        }),
       });
       return row ? parseOptionsLottery(row) : null;
     } finally {
@@ -59,7 +70,7 @@ export function useOptionsLotteryActions() {
   }
 
   async function update(instance: OptionsLottery, config: LotteryConfigInput): Promise<boolean> {
-    if (!isAdmin || validateLotteryConfig(config.options, config.pullsPerTable)) {
+    if (!isAdmin || !isValidConfig(config)) {
       return false;
     }
     const stillReferenced = instance.results
@@ -76,6 +87,9 @@ export function useOptionsLotteryActions() {
         pullsPerTable: config.pullsPerTable,
         sameForAllTables: config.sameForAllTables,
         optionsJson: serializeOptions(config.options),
+        ...((config.tableRules.length > 0 || instance.tableRules.length > 0) && {
+          tableRulesJson: JSON.stringify(config.tableRules),
+        }),
       });
     } finally {
       setSaving(false);
@@ -103,6 +117,7 @@ export function useOptionsLotteryActions() {
         instance.pullsPerTable,
         tableNumbers,
         instance.sameForAllTables,
+        instance.tableRules,
       );
       return await store.update({ $id: instance.$id, resultsJson: serializeResults(results) });
     } catch (e: any) {

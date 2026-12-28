@@ -49,3 +49,15 @@ Create **both** columns before setting up the first question. Appwrite rejects
 a write that contains an unknown column, so with only `resultQuestions` in
 place, tables of a game with questions couldn't save their results. Games
 without questions never send `statistics` and are unaffected.
+
+## Table rules for drawings (#87)
+
+| Table | New column | Type | Size | Required | Default |
+|---|---|---|---|---|---|
+| `options-lotteries` | `tableRulesJson` | string | 20000 | no | null |
+
+- **Permissions:** unchanged.
+- A JSON array of [`LotteryTableRule`](lib/models/options-lottery.md).
+
+Without the column, saving a drawing that has table rules fails. Drawings
+without rules never send it and are unaffected.

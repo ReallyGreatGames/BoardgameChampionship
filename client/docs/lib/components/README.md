@@ -13,6 +13,7 @@ part of the app.
 | [admin/](admin/README.md) | Admin dashboard tabs (results delegated to `results/`, plus rankings, statistics, import, feature flags, tournament settings) |
 | [game/](game/README.md) | The current player's table-seating widget |
 | [home/](home/README.md) | The participant start page: hero, running match, own score |
+| [lottery/](lottery/README.md) | Pickers and table rules of the options-lottery editor |
 | [onboarding/](onboarding/README.md) | Team/player picker, welcome screen, seat/color setup |
 | [participants/](participants/README.md) | The participant directory: header band + searchable, country-grouped team list |
 | [results/](results/README.md) | Result entry, review, and signatures |

@@ -26,7 +26,7 @@ Resolves an Appwrite storage file id to a viewable image URL via `storage.getFil
 
 ### Internal: `OptionsLotterySection(props): JSX.Element`
 
-Renders one options-lottery instance's card: its `name`, and either "not pulled yet" (no results at all), "not assigned to a table" (player has no table), or the pulled options for the current player's table. Wraps itself in a `Pressable` (navigating to `lottery-options-edit`) only when `isAdmin` is true; otherwise renders the card content directly, non-interactive.
+Renders one options-lottery instance's card: its `name`, and either "not pulled yet" (no results at all), "not assigned to a table" (player has no table), a note that the table doesn't take part (excluded by a [table rule](../../../lib/utils/lottery-table-rules.md)), or the pulled options for the current player's table. Wraps itself in a `Pressable` (navigating to `lottery-options-edit`) only when `isAdmin` is true; otherwise renders the card content directly, non-interactive.
 
 | Prop | Type | Meaning |
 | --- | --- | --- |

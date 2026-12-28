@@ -11,7 +11,7 @@ mirroring the raw/derived split [`lottery.ts`](lottery.md) uses for photos.
 
 | Export | Signature | Purpose |
 |---|---|---|
-| `parseOptionsLottery(row)` | `(OptionsLotteryRow) => OptionsLottery` | Parses `optionsJson`/`resultsJson` into `options`/`results` arrays (falls back to `[]` on malformed JSON) |
+| `parseOptionsLottery(row)` | `(OptionsLotteryRow) => OptionsLottery` | Parses `optionsJson`/`resultsJson`/`tableRulesJson` into `options`/`results`/`tableRules` arrays (falls back to `[]` on malformed JSON) |
 | `serializeOptions(options)` | `(LotteryOption[]) => string` | Inverse — for writing back to `optionsJson` |
 | `serializeResults(results)` | `(LotteryTableResult[]) => string` | Inverse — for writing back to `resultsJson` |
 | `getOptionsLotteriesForGame(rows, gameId)` | `(OptionsLotteryRow[], string) => OptionsLottery[]` | Filters + parses a collection down to one game's instances, oldest first |
