@@ -34,9 +34,8 @@ views of the open one below.
 
 Only views are addressable, main tabs just group them, so links such as
 [`gameSettingsHref`](../../utils/scheduled-games.md) don't depend on the
-grouping. The second row is left out for main tabs with a single view. Below
-`ui.breakpointTablet` the main tabs share the full width with the icon above
-the label, so all four fit on a phone without scrolling.
+grouping. The main tabs are a [`TabBar`](../ui/TabBar.md). The second row is left
+out for main tabs with a single view.
 
 ## Used by
 

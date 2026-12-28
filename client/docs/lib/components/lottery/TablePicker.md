@@ -20,4 +20,4 @@ A wrapping row of table buttons of which any number can be selected.
 ## Used by
 
 - [`TableRulesEditor.tsx`](TableRulesEditor.md)
-- [`lottery-options-edit.tsx`](../../../app/(pages)/(user)/lottery-options-edit.md) — manual assignment
+- [`DrawTab.tsx`](DrawTab.md) — manual assignment

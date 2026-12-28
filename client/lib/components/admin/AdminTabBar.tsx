@@ -10,6 +10,7 @@ import {
   View,
 } from "react-native";
 import { useTheme } from "@/lib/bootstrap/ThemeProvider";
+import { TabBar } from "@/lib/components/ui/TabBar";
 import { inset, space } from "@/lib/theme/spacing";
 import { fonts, type } from "@/lib/theme/typography";
 import { ui } from "@/lib/theme/ui";
@@ -84,43 +85,21 @@ export function AdminTabBar({ active, onChange, locked }: Props) {
 
   return (
     <View>
-      <View style={[styles.groups, isCompact && styles.groupsCompact]} accessibilityRole="tablist">
-        {GROUPS.map((group) => {
-          const selected = group === activeGroup;
-          const disabled = locked && !selected;
-          return (
-            <Pressable
-              key={group.key}
-              accessibilityRole="tab"
-              aria-selected={selected}
-              disabled={locked}
-              onPress={() => onChange(group.tabs[0].key)}
-              style={[
-                styles.group,
-                isCompact && styles.groupCompact,
-                selected && styles.groupSelected,
-                disabled && styles.disabled,
-              ]}
-            >
-              <Ionicons
-                name={group.icon}
-                size={20}
-                color={selected ? colors.primary : colors.textSecondary}
-              />
-              <Text
-                numberOfLines={1}
-                style={[
-                  styles.groupLabel,
-                  isCompact && styles.groupLabelCompact,
-                  selected && styles.labelSelected,
-                ]}
-              >
-                {t(`groups.${group.key}`)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <TabBar
+        tabs={GROUPS.map((group) => ({
+          key: group.key,
+          icon: group.icon,
+          label: t(`groups.${group.key}`),
+          disabled: locked,
+        }))}
+        active={activeGroup.key}
+        onChange={(key) => {
+          const group = GROUPS.find((candidate) => candidate.key === key);
+          if (group) {
+            onChange(group.tabs[0].key);
+          }
+        }}
+      />
 
       {activeGroup.tabs.length > 1 && (
         <ScrollView
@@ -164,37 +143,6 @@ export function AdminTabBar({ active, onChange, locked }: Props) {
 
 function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
-    groups: {
-      flexDirection: "row",
-      gap: space[2],
-      paddingHorizontal: inset.screen,
-      borderBottomWidth: 1,
-      borderBottomColor: colors.border,
-    },
-    groupsCompact: {
-      gap: 0,
-      paddingHorizontal: space[1],
-    },
-    group: {
-      flexDirection: "row",
-      alignItems: "center",
-      gap: space[2],
-      minHeight: 48,
-      paddingHorizontal: space[4],
-      borderBottomWidth: 3,
-      borderBottomColor: "transparent",
-    },
-    groupCompact: {
-      flex: 1,
-      flexDirection: "column",
-      justifyContent: "center",
-      gap: 2,
-      minHeight: 56,
-      paddingHorizontal: 2,
-    },
-    groupSelected: { borderBottomColor: colors.primary },
-    groupLabel: { ...type.body, color: colors.textSecondary },
-    groupLabelCompact: { ...type.caption },
     labelSelected: { fontFamily: fonts.bodyBold, color: colors.primary },
     tabs: {
       flexDirection: "row",

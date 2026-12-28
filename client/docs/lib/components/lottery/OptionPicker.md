@@ -23,4 +23,4 @@ otherwise it takes one away.
 ## Used by
 
 - [`TableRulesEditor.tsx`](TableRulesEditor.md) — fixed results
-- [`lottery-options-edit.tsx`](../../../app/(pages)/(user)/lottery-options-edit.md) — manual assignment
+- [`DrawTab.tsx`](DrawTab.md) — manual assignment

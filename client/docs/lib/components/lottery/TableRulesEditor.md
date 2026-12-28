@@ -4,7 +4,7 @@
 
 ## Purpose
 
-The "Table Rules" section of the options-lottery editor: tables that aren't
+The "Table rules" tab of the options-lottery editor: tables that aren't
 drawn, always get a fixed result, or are drawn with their own weights.
 
 ## Exports
@@ -21,6 +21,9 @@ drawn, always get a fixed result, or are drawn with their own weights.
 
 ## How it works
 
+- Each rule is one line with its tables and effect; one at a time opens for
+  editing. A new rule opens right away, and so does the first incomplete one when
+  the tab is opened. Incomplete rules have a red border.
 - A table that belongs to another rule is disabled, so no table gets two.
 - A rule also shows tables the game no longer has, so they can be deselected.
 - Switching a rule's kind keeps its fixed result and weights, so switching back

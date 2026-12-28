@@ -45,6 +45,7 @@ than as an ordinary button that does nothing.
 
 ## Used by
 
+- [`lib/components/lottery/DrawTab.tsx`](../lottery/DrawTab.md), [`OptionsEditor.tsx`](../lottery/OptionsEditor.md), [`lottery-options-edit.tsx`](../../../app/(pages)/(user)/lottery-options-edit.md)
 - [`lib/components/timer/TimerMenu.tsx`](../timer/TimerMenu.md) — including the `success` variant for an acknowledged table bell
 - [`lib/components/results/PlayerResultsSheet.tsx`](../results/PlayerResultsSheet.md)
 - [`lib/components/home/NowPlayingCard.tsx`](../home/NowPlayingCard.md), [`NextGameCard.tsx`](../home/NextGameCard.md)

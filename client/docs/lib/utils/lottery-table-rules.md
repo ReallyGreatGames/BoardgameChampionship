@@ -33,6 +33,7 @@ Covered by `npm run test:lottery-table-rules`.
 
 ## Used by
 
+- [`TableRulesEditor.tsx`](../components/lottery/TableRulesEditor.md), [`DrawTab.tsx`](../components/lottery/DrawTab.md)
 - [`lib/utils/lottery-draw.ts`](lottery-draw.md), [`options-lottery.ts`](options-lottery.md)
 - [`lib/hooks/useOptionsLotteryActions.ts`](../hooks/useOptionsLotteryActions.md)
 - [`lottery-options-edit.tsx`](../../app/(pages)/(user)/lottery-options-edit.md), [`lottery-results.tsx`](../../app/(pages)/(user)/lottery-results.md), [`lottery.tsx`](../../app/(pages)/(user)/lottery.md)

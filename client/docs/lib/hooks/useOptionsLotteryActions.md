@@ -70,4 +70,5 @@ storage. Returns:
 
 ## Used by
 
+- [`lib/components/lottery/DrawTab.tsx`](../components/lottery/DrawTab.md)
 - [`app/(pages)/(user)/lottery-options-edit.tsx`](../../app/(pages)/(user)/lottery-options-edit.md)

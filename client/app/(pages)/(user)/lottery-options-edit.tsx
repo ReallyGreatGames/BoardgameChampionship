@@ -1,11 +1,12 @@
-import { ID } from "@/lib/appwrite";
 import { useAuth } from "@/lib/auth";
 import { useTheme } from "@/lib/bootstrap/ThemeProvider";
-import { OptionPicker } from "@/lib/components/lottery/OptionPicker";
-import { TablePicker } from "@/lib/components/lottery/TablePicker";
+import { DrawTab } from "@/lib/components/lottery/DrawTab";
+import { emptyOption, OptionsEditor } from "@/lib/components/lottery/OptionsEditor";
 import { TableRulesEditor } from "@/lib/components/lottery/TableRulesEditor";
 import { BackButton } from "@/lib/components/ui/BackButton";
+import { Button } from "@/lib/components/ui/Button";
 import { useDialog } from "@/lib/components/ui/Dialog";
+import { TabBar } from "@/lib/components/ui/TabBar";
 import {
   LotteryConfigInput,
   useOptionsLotteryActions,
@@ -14,23 +15,17 @@ import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { LotteryOption, LotteryTableRule, OptionsLottery } from "@/lib/models/options-lottery";
 import { useOptionsLotteryStore } from "@/lib/stores/appwrite/options-lottery-store";
 import { useTableStore } from "@/lib/stores/appwrite/table-store";
-import { inset } from "@/lib/theme/spacing";
+import { inset, space } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
 import { ui } from "@/lib/theme/ui";
 import { validateLotteryConfig } from "@/lib/utils/lottery-draw";
-import {
-  isValidManualResult,
-  removeOptionFromRules,
-  validateTableRules,
-} from "@/lib/utils/lottery-table-rules";
-import { getResultForTable, parseOptionsLottery } from "@/lib/utils/options-lottery";
+import { removeOptionFromRules, validateTableRules } from "@/lib/utils/lottery-table-rules";
+import { parseOptionsLottery } from "@/lib/utils/options-lottery";
 import { goBackTo, goTo } from "@/lib/utils/navigation";
-import { Ionicons } from "@expo/vector-icons";
 import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
-  ActivityIndicator,
   Pressable,
   ScrollView,
   StyleSheet,
@@ -39,11 +34,17 @@ import {
   TextInput,
   View,
 } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { resolveGameId } from "@/lib/utils";
-import { readLocalizedText, writeLocalizedText } from "@/lib/i18n/content";
+import { localizeText, readLocalizedText, writeLocalizedText } from "@/lib/i18n/content";
 
-function emptyOption(): LotteryOption {
-  return { id: ID.unique(), title: "", description: "", weight: 1, maxPerTable: 1 };
+type EditorTab = "settings" | "options" | "tableRules" | "draw";
+
+function tabForError(code: string): EditorTab {
+  if (code === "invalid-pulls-per-table") {
+    return "settings";
+  }
+  return code.startsWith("rule-") ? "tableRules" : "options";
 }
 
 export default function LotteryOptionsEditScreen() {
@@ -83,14 +84,6 @@ export default function LotteryOptionsEditScreen() {
 
   return (
     <LotteryOptionsEditForm
-      // Remounts (resetting all local form state) whenever this is a
-      // logically different visit: a different existing instance, or a
-      // fresh "new lottery" draft (draft is a fresh id minted by
-      // lottery-add.tsx every time the Options tile is tapped, so two
-      // separate create attempts never share state even though both lack
-      // an instanceId). The draft id is preserved across the
-      // create-then-redirect-to-edit-mode transition, so that transition
-      // does NOT force a remount / lose what was just saved.
       key={draft ?? instanceId ?? "new"}
       gameId={gameId}
       draft={draft}
@@ -123,9 +116,10 @@ function LotteryOptionsEditForm({
   styles: ReturnType<typeof makeStyles>;
   backToLottery: () => void;
 }) {
-  const { t } = useTranslation(["lotteryOptions"]);
+  const { t, i18n } = useTranslation(["lotteryOptions"]);
   const { confirm } = useDialog();
   const actions = useOptionsLotteryActions();
+  const insets = useSafeAreaInsets();
 
   const selfHref =
     `/(pages)/(user)/lottery-options-edit?gameId=${gameId}` +
@@ -139,8 +133,7 @@ function LotteryOptionsEditForm({
   const [sameForAllTables, setSameForAllTables] = useState(instance?.sameForAllTables ?? false);
   const [options, setOptions] = useState<LotteryOption[]>(instance?.options ?? [emptyOption()]);
   const [tableRules, setTableRules] = useState<LotteryTableRule[]>(instance?.tableRules ?? []);
-  const [selectedTables, setSelectedTables] = useState<number[]>([]);
-  const [manualOptionIds, setManualOptionIds] = useState<string[]>([]);
+  const [tab, setTab] = useState<EditorTab>(instance ? "draw" : "settings");
 
   const pullsPerTableNumber = parseInt(pullsPerTable, 10) || 0;
   const validationError = useMemo(() => {
@@ -151,56 +144,16 @@ function LotteryOptionsEditForm({
     const code = validateTableRules(tableRules, options, pullsPerTableNumber);
     return code ? { code, meta: undefined } : null;
   }, [options, pullsPerTableNumber, tableRules]);
-  const hasUnsavedDrawSettings =
+  const name = writeLocalizedText({ de: nameDe, en: nameEn });
+  const isSaved =
     !!instance &&
-    (instance.pullsPerTable !== pullsPerTableNumber ||
-      instance.sameForAllTables !== sameForAllTables ||
-      JSON.stringify(instance.options) !== JSON.stringify(options) ||
-      JSON.stringify(instance.tableRules) !== JSON.stringify(tableRules));
-  const isPullDisabled =
-    !!validationError || hasUnsavedDrawSettings || tableNumbers.length === 0;
-  // Assignments are persisted against the last saved configuration. Changes
-  // to the form above must be saved before they can be assigned to tables.
-  const assignmentOptions = instance?.options ?? options;
-  const assignmentPullsPerTable = instance?.pullsPerTable ?? pullsPerTableNumber;
-  const isManualSelectionValid =
-    !!instance &&
-    isValidManualResult(assignmentOptions, assignmentPullsPerTable, manualOptionIds);
-
-  function updateOption(id: string, patch: Partial<LotteryOption>) {
-    setOptions((prev) => prev.map((o) => (o.id === id ? { ...o, ...patch } : o)));
-  }
-
-  function updateOptionText(id: string, field: "title" | "description", language: "de" | "en", value: string) {
-    setOptions((previous) => previous.map((option) => {
-      if (option.id !== id) {
-        return option;
-      }
-      const key = field === "title" ? "titleTranslations" : "descriptionTranslations";
-      const translations = { ...option[key], [language]: value };
-      const fallback = translations.de || translations.en || "";
-      return field === "title"
-        ? { ...option, title: fallback, titleTranslations: translations }
-        : { ...option, description: fallback, descriptionTranslations: translations };
-    }));
-  }
-
-  function addOption() {
-    setOptions((prev) => [...prev, emptyOption()]);
-  }
-
-  function toggleTable(table: number) {
-    const isSelecting = !selectedTables.includes(table);
-    const next = isSelecting
-      ? [...selectedTables, table]
-      : selectedTables.filter((value) => value !== table);
-    setSelectedTables(next);
-    // Preload the first table's current result so correcting an existing
-    // assignment is quick. Once a selection is being edited, keep it intact.
-    if (isSelecting && selectedTables.length === 0 && instance) {
-      setManualOptionIds(getResultForTable(instance, table)?.optionIds ?? []);
-    }
-  }
+    writeLocalizedText(initialName) === name &&
+    instance.pullsPerTable === pullsPerTableNumber &&
+    instance.sameForAllTables === sameForAllTables &&
+    JSON.stringify(instance.options) === JSON.stringify(options) &&
+    JSON.stringify(instance.tableRules) === JSON.stringify(tableRules);
+  const errorTab = validationError ? tabForError(validationError.code) : null;
+  const title = localizeText(name, i18n.language);
 
   async function removeOption(id: string) {
     if (instance && !actions.canRemoveOption(instance, id)) {
@@ -220,7 +173,7 @@ function LotteryOptionsEditForm({
       return;
     }
     const config: LotteryConfigInput = {
-      name: writeLocalizedText({ de: nameDe, en: nameEn }),
+      name,
       pullsPerTable: pullsPerTableNumber,
       sameForAllTables,
       options,
@@ -231,53 +184,13 @@ function LotteryOptionsEditForm({
     } else {
       const created = await actions.create(gameId, config);
       if (created) {
+        setTab("draw");
         router.replace(
           (`/(pages)/(user)/lottery-options-edit?gameId=${gameId}&draft=${draft}&instanceId=${created.$id}` +
             (from ? `&from=${encodeURIComponent(from)}` : "")) as any,
         );
       }
     }
-  }
-
-  async function handlePull() {
-    if (!instance) {
-      return;
-    }
-    await actions.pull(
-      instance,
-      tableNumbers,
-      instance.results.length > 0
-        ? {
-            title: t("rePullConfirm.title"),
-            message: t("rePullConfirm.message"),
-            confirmLabel: t("rePullConfirm.confirm"),
-            cancelLabel: t("rePullConfirm.cancel"),
-            destructive: true,
-          }
-        : undefined,
-    );
-  }
-
-  async function handleClearResults() {
-    if (!instance) {
-      return;
-    }
-    await actions.clearResults(instance, {
-      title: t("clearResultsConfirm.title"),
-      message: t("clearResultsConfirm.message"),
-      confirmLabel: t("clearResultsConfirm.confirm"),
-      cancelLabel: t("clearResultsConfirm.cancel"),
-      destructive: true,
-    });
-  }
-
-  async function handleManualAssign() {
-    if (!instance || !isManualSelectionValid) {
-      return;
-    }
-    await actions.assignResults(instance, selectedTables, manualOptionIds);
-    setSelectedTables([]);
-    setManualOptionIds([]);
   }
 
   async function handleDelete() {
@@ -298,252 +211,148 @@ function LotteryOptionsEditForm({
 
   return (
     <View style={styles.container}>
-      <BackButton onPress={backToLottery} />
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollContent}>
-        <Text style={styles.title}>{instance ? t("editTitleExisting") : t("editTitleNew")}</Text>
+      <View style={styles.header}>
+        <BackButton onPress={backToLottery} />
+        <Text style={styles.title} numberOfLines={1}>
+          {title || t(instance ? "editTitleExisting" : "editTitleNew")}
+        </Text>
+      </View>
+      <TabBar
+        active={tab}
+        onChange={setTab}
+        tabs={[
+          {
+            key: "settings",
+            icon: "settings-outline",
+            label: t("tabs.settings"),
+            hasError: errorTab === "settings",
+          },
+          {
+            key: "options",
+            icon: "list-outline",
+            label: t("tabs.options"),
+            hasError: errorTab === "options",
+          },
+          {
+            key: "tableRules",
+            icon: "grid-outline",
+            label: t("tabs.tableRules"),
+            hasError: errorTab === "tableRules",
+          },
+          { key: "draw", icon: "shuffle", label: t("tabs.draw"), disabled: !instance },
+        ]}
+      />
 
-        <View style={styles.field}>
-          <Text style={styles.fieldLabel}>{t("nameLabel")}</Text>
-          <TextInput
-            style={styles.input}
-            value={nameDe}
-            onChangeText={setNameDe}
-            placeholder={t("namePlaceholderDe")}
-            placeholderTextColor={colors.textPlaceholder}
-          />
-          <TextInput
-            style={styles.input}
-            value={nameEn}
-            onChangeText={setNameEn}
-            placeholder={t("namePlaceholderEn")}
-            placeholderTextColor={colors.textPlaceholder}
-          />
-        </View>
-
-        <View style={styles.field}>
-          <Text style={styles.fieldLabel}>{t("pullsPerTableLabel")}</Text>
-          <TextInput
-            style={styles.input}
-            value={pullsPerTable}
-            onChangeText={setPullsPerTable}
-            keyboardType="number-pad"
-          />
-        </View>
-
-        <View style={styles.switchRow}>
-          <View style={styles.switchLabels}>
-            <Text style={styles.fieldLabel}>{t("sameForAllTablesLabel")}</Text>
-            <Text style={styles.switchDescription}>{t("sameForAllTablesDescription")}</Text>
-          </View>
-          <Switch
-            value={sameForAllTables}
-            onValueChange={setSameForAllTables}
-            trackColor={{ false: colors.border, true: colors.accent }}
-            thumbColor={colors.text}
-          />
-        </View>
-
-        <Text style={styles.sectionTitle}>{t("optionsSectionTitle")}</Text>
-        {options.map((option) => (
-          <View key={option.id} style={styles.optionCard}>
-            <View style={styles.field}>
-              <Text style={styles.fieldLabel}>{t("optionTitleLabel")}</Text>
-              <TextInput
-                style={styles.input}
-                value={option.titleTranslations?.de ?? option.title}
-                onChangeText={(v) => updateOptionText(option.id, "title", "de", v)}
-                placeholder={t("germanLabel")}
-                placeholderTextColor={colors.textPlaceholder}
-              />
-              <TextInput
-                style={styles.input}
-                value={option.titleTranslations?.en ?? option.title}
-                onChangeText={(v) => updateOptionText(option.id, "title", "en", v)}
-                placeholder={t("englishLabel")}
-                placeholderTextColor={colors.textPlaceholder}
-              />
-            </View>
-            <View style={styles.field}>
-              <Text style={styles.fieldLabel}>{t("optionDescriptionLabel")}</Text>
-              <TextInput
-                style={styles.input}
-                value={option.descriptionTranslations?.de ?? option.description ?? ""}
-                onChangeText={(v) => updateOptionText(option.id, "description", "de", v)}
-                placeholder={t("germanLabel")}
-                placeholderTextColor={colors.textPlaceholder}
-              />
-              <TextInput
-                style={styles.input}
-                value={option.descriptionTranslations?.en ?? option.description ?? ""}
-                onChangeText={(v) => updateOptionText(option.id, "description", "en", v)}
-                placeholder={t("englishLabel")}
-                placeholderTextColor={colors.textPlaceholder}
-              />
-            </View>
-            <View style={styles.optionRow}>
-              <View style={[styles.field, styles.optionField]}>
-                <Text style={styles.fieldLabel}>{t("optionWeightLabel")}</Text>
-                <TextInput
-                  style={styles.input}
-                  value={String(option.weight)}
-                  onChangeText={(v) => updateOption(option.id, { weight: parseInt(v, 10) || 0 })}
-                  keyboardType="number-pad"
-                />
-              </View>
-              <View style={[styles.field, styles.optionField]}>
-                <Text style={styles.fieldLabel}>{t("optionMaxPerTableLabel")}</Text>
-                <TextInput
-                  style={styles.input}
-                  value={String(option.maxPerTable)}
-                  onChangeText={(v) =>
-                    updateOption(option.id, { maxPerTable: parseInt(v, 10) || 0 })
-                  }
-                  keyboardType="number-pad"
-                />
-              </View>
-              <Pressable
-                style={styles.removeBtn}
-                onPress={() => removeOption(option.id)}
-                hitSlop={8}
-              >
-                <Ionicons name="trash-outline" size={18} color={colors.error} />
-              </Pressable>
-            </View>
-          </View>
-        ))}
-        <Pressable style={styles.addOptionBtn} onPress={addOption}>
-          <Ionicons name="add" size={18} color={colors.primary} />
-          <Text style={styles.addOptionText}>{t("addOption")}</Text>
-        </Pressable>
-
-        <TableRulesEditor
-          rules={tableRules}
-          options={options}
-          pullsPerTable={pullsPerTableNumber}
-          tableNumbers={tableNumbers}
-          onChange={setTableRules}
-        />
-
-        {validationError && (
-          <Text style={styles.errorText}>
-            {String(t(`errors.${validationError.code}`, validationError.meta as any))}
-          </Text>
-        )}
-
-        <Pressable
-          style={[styles.saveBtn, !!validationError && styles.saveBtnDisabled]}
-          onPress={handleSave}
-          disabled={!!validationError || actions.saving}
-        >
-          {actions.saving ? (
-            <ActivityIndicator size="small" color={colors.onAccent} />
-          ) : (
-            <Text style={styles.saveBtnText}>{t("save")}</Text>
-          )}
-        </Pressable>
-
-        {instance && (
+      <ScrollView
+        key={tab}
+        contentContainerStyle={styles.scrollContent}
+        keyboardShouldPersistTaps="handled"
+      >
+        {tab === "settings" && (
           <>
-            <Pressable
-              style={[
-                styles.pullBtn,
-                isPullDisabled && styles.saveBtnDisabled,
-              ]}
-              onPress={handlePull}
-              disabled={isPullDisabled || actions.isPulling(instance.$id)}
-            >
-              {actions.isPulling(instance.$id) ? (
-                <ActivityIndicator size="small" color={colors.onAccent} />
-              ) : (
-                <Text style={styles.saveBtnText}>{t("pull")}</Text>
-              )}
-            </Pressable>
-
-            {hasUnsavedDrawSettings && !validationError && (
-              <Text style={styles.manualDescription}>{t("saveBeforePull")}</Text>
-            )}
-
-            <View style={styles.dangerRow}>
-              <Pressable
-                style={[
-                  styles.clearResultsBtn,
-                  styles.dangerRowBtn,
-                  instance.results.length === 0 && styles.saveBtnDisabled,
-                ]}
-                onPress={handleClearResults}
-                disabled={instance.results.length === 0 || actions.isClearing(instance.$id)}
-              >
-                {actions.isClearing(instance.$id) ? (
-                  <ActivityIndicator size="small" color={colors.error} />
-                ) : (
-                  <Text style={styles.deleteBtnText}>{t("clearResults")}</Text>
-                )}
-              </Pressable>
-
-              <Pressable
-                style={[styles.deleteBtn, styles.dangerRowBtn]}
-                onPress={handleDelete}
-                disabled={actions.isDeleting(instance.$id)}
-              >
-                {actions.isDeleting(instance.$id) ? (
-                  <ActivityIndicator size="small" color={colors.error} />
-                ) : (
-                  <Text style={styles.deleteBtnText}>{t("deleteConfirm.confirm")}</Text>
-                )}
-              </Pressable>
+            <View style={styles.field}>
+              <Text style={styles.fieldLabel}>{t("nameLabel")}</Text>
+              <TextInput
+                style={styles.input}
+                value={nameDe}
+                onChangeText={setNameDe}
+                placeholder={t("namePlaceholderDe")}
+                placeholderTextColor={colors.textPlaceholder}
+              />
+              <TextInput
+                style={styles.input}
+                value={nameEn}
+                onChangeText={setNameEn}
+                placeholder={t("namePlaceholderEn")}
+                placeholderTextColor={colors.textPlaceholder}
+              />
             </View>
 
-            <Text style={styles.sectionTitle}>{t("manualAssignSectionTitle")}</Text>
-            <Text style={styles.manualDescription}>{t("manualAssignDescription")}</Text>
-            <TablePicker
-              tables={tableNumbers}
-              selected={selectedTables}
-              onToggle={toggleTable}
-            />
-            {selectedTables.length > 0 && (
-              <>
-                <OptionPicker
-                  options={assignmentOptions}
-                  total={assignmentPullsPerTable}
-                  value={manualOptionIds}
-                  onChange={setManualOptionIds}
-                />
-                <Pressable
-                  style={[
-                    styles.manualAssignBtn,
-                    !isManualSelectionValid && styles.saveBtnDisabled,
-                  ]}
-                  onPress={handleManualAssign}
-                  disabled={
-                    !isManualSelectionValid || actions.isAssigning(instance.$id)
-                  }
-                >
-                  {actions.isAssigning(instance.$id) ? (
-                    <ActivityIndicator size="small" color={colors.onAccent} />
-                  ) : (
-                    <Text style={styles.saveBtnText}>{t("manualAssign")}</Text>
-                  )}
-                </Pressable>
-              </>
-            )}
+            <View style={styles.field}>
+              <Text style={styles.fieldLabel}>{t("pullsPerTableLabel")}</Text>
+              <TextInput
+                style={styles.input}
+                value={pullsPerTable}
+                onChangeText={setPullsPerTable}
+                keyboardType="number-pad"
+              />
+            </View>
 
-            <Text style={styles.sectionTitle}>{t("resultsSectionTitle")}</Text>
-            {instance.results.length === 0 ? (
-              <Text style={styles.emptyResults}>{t("notPulledYet")}</Text>
-            ) : (
-              <Pressable
-                style={styles.viewResultsBtn}
-                onPress={() =>
-                  goTo(selfHref, `/(pages)/(user)/lottery-results?gameId=${gameId}`)
-                }
-              >
-                <Ionicons name="expand-outline" size={18} color={colors.primary} />
-                <Text style={styles.viewResultsBtnText}>{t("viewResultsFullscreen")}</Text>
-              </Pressable>
+            <View style={styles.switchRow}>
+              <View style={styles.switchLabels}>
+                <Text style={styles.fieldLabel}>{t("sameForAllTablesLabel")}</Text>
+                <Text style={styles.switchDescription}>{t("sameForAllTablesDescription")}</Text>
+              </View>
+              <Switch
+                value={sameForAllTables}
+                onValueChange={setSameForAllTables}
+                trackColor={{ false: colors.border, true: colors.accent }}
+                thumbColor={colors.text}
+              />
+            </View>
+
+            {instance && (
+              <Button
+                label={t("deleteConfirm.title")}
+                icon="trash-outline"
+                variant="danger"
+                onPress={handleDelete}
+                loading={actions.isDeleting(instance.$id)}
+                style={styles.deleteBtn}
+              />
             )}
           </>
         )}
+
+        {tab === "options" && (
+          <OptionsEditor options={options} onChange={setOptions} onRemove={removeOption} />
+        )}
+
+        {tab === "tableRules" && (
+          <TableRulesEditor
+            rules={tableRules}
+            options={options}
+            pullsPerTable={pullsPerTableNumber}
+            tableNumbers={tableNumbers}
+            onChange={setTableRules}
+          />
+        )}
+
+        {tab === "draw" && instance && (
+          <DrawTab
+            instance={instance}
+            tableNumbers={tableNumbers}
+            isSaved={isSaved}
+            onShowResults={() =>
+              goTo(selfHref, `/(pages)/(user)/lottery-results?gameId=${gameId}`)
+            }
+          />
+        )}
       </ScrollView>
+
+      {!isSaved && (
+        <View style={[styles.footer, { paddingBottom: insets.bottom + space[3] }]}>
+          {validationError && errorTab ? (
+            <Pressable
+              accessibilityRole="button"
+              style={styles.footerText}
+              onPress={() => setTab(errorTab)}
+            >
+              <Text style={styles.errorText}>
+                {String(t(`errors.${validationError.code}`, validationError.meta as any))}
+              </Text>
+            </Pressable>
+          ) : (
+            <Text style={[styles.footerText, styles.unsavedText]}>{t("unsavedChanges")}</Text>
+          )}
+          <Button
+            label={t("save")}
+            onPress={handleSave}
+            disabled={!!validationError}
+            loading={actions.saving}
+          />
+        </View>
+      )}
     </View>
   );
 }
@@ -553,23 +362,25 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     container: {
       flex: 1,
       backgroundColor: colors.background,
-      padding: inset.screen,
-      paddingTop: inset.group,
+    },
+    header: {
+      flexDirection: "row",
+      alignItems: "center",
+      gap: space[4],
+      paddingHorizontal: inset.screen,
+      paddingVertical: space[2],
+    },
+    title: {
+      ...type.h3,
+      color: colors.text,
+      flex: 1,
+      minWidth: 0,
     },
     scrollContent: {
       gap: inset.list,
+      padding: inset.screen,
+      paddingTop: inset.card,
       paddingBottom: inset.screenBottom,
-    },
-    title: {
-      ...type.h1,
-      color: colors.text,
-      marginTop: inset.tight,
-      marginBottom: inset.tight,
-    },
-    sectionTitle: {
-      ...type.h3,
-      color: colors.text,
-      marginTop: inset.tight,
     },
     field: {
       gap: 6,
@@ -604,117 +415,30 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       paddingVertical: 8,
       paddingHorizontal: 10,
     },
-    optionCard: {
-      backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: ui.cardRadius,
-      padding: inset.card,
-      gap: inset.list,
-    },
-    optionRow: {
-      flexDirection: "row",
-      alignItems: "flex-end",
-      gap: inset.tight,
-    },
-    optionField: {
-      flex: 1,
-    },
-    removeBtn: {
-      padding: 8,
-    },
-    addOptionBtn: {
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: ui.buttonRadius,
-      paddingVertical: 10,
-    },
-    addOptionText: {
-      ...type.button,
-      color: colors.primary,
-    },
     errorText: {
       ...type.bodySmall,
       color: colors.error,
     },
-    saveBtn: {
-      backgroundColor: colors.accent,
-      borderRadius: ui.buttonRadius,
-      paddingVertical: 12,
-      alignItems: "center",
+    deleteBtn: {
+      marginTop: inset.section,
     },
-    pullBtn: {
-      backgroundColor: colors.primary,
-      borderRadius: ui.buttonRadius,
-      paddingVertical: 12,
-      alignItems: "center",
-    },
-    saveBtnDisabled: {
-      opacity: ui.disabledOpacity,
-    },
-    saveBtnText: {
-      ...type.button,
-      color: colors.onAccent,
-    },
-    emptyResults: {
-      ...type.bodySmall,
-      color: colors.textMuted,
-    },
-    viewResultsBtn: {
+    footer: {
       flexDirection: "row",
       alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: ui.buttonRadius,
-      paddingVertical: 10,
+      gap: space[3],
+      paddingHorizontal: inset.screen,
+      paddingTop: space[3],
+      borderTopWidth: 1,
+      borderTopColor: colors.border,
+      backgroundColor: colors.surface,
     },
-    viewResultsBtnText: {
-      ...type.button,
-      color: colors.primary,
+    footerText: {
+      flex: 1,
+      minWidth: 0,
     },
-    manualDescription: {
+    unsavedText: {
       ...type.bodySmall,
       color: colors.textSecondary,
-    },
-    manualAssignBtn: {
-      backgroundColor: colors.primary,
-      borderRadius: ui.buttonRadius,
-      paddingVertical: 12,
-      alignItems: "center",
-    },
-    dangerRow: {
-      flexDirection: "row",
-      gap: inset.tight,
-    },
-    dangerRowBtn: {
-      flex: 1,
-    },
-    clearResultsBtn: {
-      borderWidth: 1,
-      borderColor: colors.error,
-      borderStyle: "dashed",
-      borderRadius: ui.buttonRadius,
-      paddingVertical: 12,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    deleteBtn: {
-      borderWidth: 1,
-      borderColor: colors.error,
-      borderRadius: ui.buttonRadius,
-      paddingVertical: 12,
-      alignItems: "center",
-      justifyContent: "center",
-    },
-    deleteBtnText: {
-      ...type.button,
-      color: colors.error,
     },
   });
 }

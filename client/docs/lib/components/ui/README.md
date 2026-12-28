@@ -27,3 +27,4 @@ tournaments, timers, or games specifically.
 | [ResizableTextInput.md](ResizableTextInput.md) | Multiline text input with a drag-to-resize handle |
 | [SearchInput.md](SearchInput.md) | Search box with a clear button |
 | [SelectPicker.md](SelectPicker.md) | Simple dropdown select |
+| [TabBar.md](TabBar.md) | Row of tabs with icon and label |
