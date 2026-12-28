@@ -16,6 +16,7 @@ participant-facing self-entry screen.
 | [ResultsAdminTab.md](ResultsAdminTab.md) | Admin dashboard: overview grid + per-table input mode |
 | [PlayerResultRow.md](PlayerResultRow.md) | One player's placement/score/signature input row |
 | [PlayerResultsSheet.md](PlayerResultsSheet.md) | One player's results across all games, opened from the overview grid |
+| [ResultQuestionFields.md](ResultQuestionFields.md) | Inputs for a game's additional statistics questions |
 | [ResultsFilterDialog.md](ResultsFilterDialog.md) | Filter/sort sheet for the overview grid |
 | [ScoreNavBar.md](ScoreNavBar.md) | Prev/next/jump-to-table navigation bar for input mode |
 | [ScoreSignatureModal.md](ScoreSignatureModal.md) | Full-size signature viewer + reset confirmation |

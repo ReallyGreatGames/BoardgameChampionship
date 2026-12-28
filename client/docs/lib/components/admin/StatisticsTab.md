@@ -45,6 +45,12 @@ ever overriding a game the admin has since picked manually, even if
 `defaultGameId` itself later changes (e.g. a different schedule slot
 becomes active).
 
+### Additional statistics
+
+[`QuestionStatistics`](../statistics/QuestionStatistics.md) follows below for
+the selected game, also while it has no results yet. It is keyed by game id so
+an open question editor never carries over to another game.
+
 ## Used by
 
 - [`app/(pages)/(admin)/admin/index.tsx`](../../../app/(pages)/(admin)/admin/index.md)

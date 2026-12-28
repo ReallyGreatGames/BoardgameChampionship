@@ -8,6 +8,7 @@ export type Result = {
   placements?: string[];
   scores?: number[];
   signatureIds?: string[];
+  statistics?: string | null;
   submitted: boolean;
 } & Models.Document;
 

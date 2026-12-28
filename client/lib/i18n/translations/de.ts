@@ -460,6 +460,9 @@ const translations = {
     gateSubmitted: "Ergebnis an die Turnierleitung übermittelt.",
     gateMissingScores: "die Punkte",
     gateMissingPlacements: "die Platzierungen",
+    gateMissingAnswers: "die Antworten zur Statistik",
+    answersRequiredMessage:
+      "Bitte beantwortet zuerst alle Pflichtfragen zur Statistik.",
     gateMissingSignatures1: "Es fehlt noch eine Unterschrift.",
     gateMissingSignatures2: "Es fehlen noch zwei Unterschriften.",
     gateMissingSignatures3: "Es fehlen noch drei Unterschriften.",
@@ -467,7 +470,7 @@ const translations = {
     gateMissingPrefix: "Es fehlen noch: {items}.",
     hintSignatures: "Alle 4 Unterschriften sind zum Einreichen erforderlich.",
     hintSignaturesReset:
-      "Platzierung oder Punkte wurden geändert — alle Unterschriften wurden zurückgesetzt und müssen erneut eingeholt werden.",
+      "Platzierung, Punkte oder eine Antwort zur Statistik wurden geändert — alle Unterschriften wurden zurückgesetzt und müssen erneut eingeholt werden.",
     confirmSubmit: {
       title: "Ergebnisse einreichen",
       message:
@@ -494,6 +497,46 @@ const translations = {
     submitBlockedMessage:
       "Zum Einreichen werden noch alle 4 Unterschriften benötigt.",
     submitBlockedOk: "OK",
+  },
+  resultQuestions: {
+    heading: "Zusätzliche Statistik",
+    yes: "Ja",
+    no: "Nein",
+    invalidInteger: "Bitte eine ganze Zahl eingeben.",
+    invalidDecimal: "Bitte eine Zahl eingeben.",
+    invalidOption: "Bitte einen der Werte auswählen.",
+    configure: "Fragen bearbeiten",
+    downloadCsv: "CSV",
+    downloadJson: "JSON",
+    downloadFailed: "Download fehlgeschlagen",
+    noQuestions: "Für dieses Spiel sind keine Fragen angelegt.",
+    answers: "Antworten: {{count}}",
+    numbers: { min: "Min", avg: "Ø", median: "Median", max: "Max" },
+    types: {
+      boolean: "Ja/Nein",
+      string: "Text",
+      integer: "Ganze Zahl",
+      decimal: "Dezimalzahl",
+    },
+    scopes: { table: "Einmal pro Tisch", player: "Einmal pro Spieler:in" },
+    editor: {
+      title: "Fragen: {{game}}",
+      empty: "Die Tische beantworten diese Fragen beim Einreichen ihres Ergebnisses.",
+      labelDe: "Frage (Deutsch)",
+      labelEn: "Frage (Englisch)",
+      labelMissing: "Gib die Frage in mindestens einer Sprache ein.",
+      type: "Antworttyp",
+      scope: "Beantwortung",
+      options: "Vorgegebene Werte (optional)",
+      optionsPlaceholder: "Ein Wert pro Zeile",
+      optionsInvalid: "Passt nicht zum Antworttyp: {{values}}",
+      required: "Pflicht zum Einreichen",
+      moveUp: "Nach oben",
+      remove: "Entfernen",
+      add: "Frage hinzufügen",
+      changeHint: "Beim Entfernen einer Frage werden auch ihre Antworten ausgeblendet.",
+      save: "Speichern",
+    },
   },
   scoreOverview: {
     noGame: "Keine Spiele gefunden",
@@ -539,6 +582,7 @@ const translations = {
     submittedLabel: "Eingereicht",
     warnMissingSignature: "Mindestens eine Unterschrift fehlt.",
     warnScoreConflict: "Punkte stimmen nicht mit der Platzierung überein.",
+    warnAnswersIncomplete: "Antworten zur Statistik fehlen oder sind ungültig.",
     warnPlacementInvalid: "Ungültige Platzierungskombination.",
   },
   rankings: {

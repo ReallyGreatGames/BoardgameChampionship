@@ -46,6 +46,12 @@ controlled-props component with no store access of its own.
 per-table entry form; both share a sticky header (search + filters button
 in overview, a game `Combobox` + progress stats in both).
 
+### Additional statistics in input mode
+
+[`ResultQuestionFields`](ResultQuestionFields.md) shows the game's questions
+above the note. Missing or invalid answers only raise a warning; admins can
+save regardless, and an invalid answer is stored as unanswered.
+
 ### Pressing a player
 
 In overview mode a tap on a player inside a [`TableCard`](TableCard.md) sets

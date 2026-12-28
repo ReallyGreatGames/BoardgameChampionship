@@ -22,6 +22,7 @@ about Appwrite data.
 | [options-lottery.md](options-lottery.md) | `OptionsLottery`, `OptionsLotteryRow`, `LotteryOption`, `LotteryTableResult` | A named, weighted pool drawn once per table |
 | [player.md](player.md) | `Player` | A player, with their team |
 | [result.md](result.md) | `Result` | Result of a table round (placements, scores, signatures) |
+| [result-question.md](result-question.md) | `ResultQuestion`, `ResultAnswers` | Extra per-game questions answered with a result |
 | [rule.md](rule.md) | `Rule`, `RuleType` | A rule change/addition/clarification for a game |
 | [schedule.md](schedule.md) | `Schedule` | One item in the tournament schedule |
 | [table-bell.md](table-bell.md) | `TableBell`, `bellRowId` | A "table needs staff attention" event |

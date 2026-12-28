@@ -13,6 +13,7 @@ rankings, statistics, message of the day, data import, feature flags, and tourna
 |---|---|
 | [RankingsTab.md](RankingsTab.md) | Team/player tournament-points ranking |
 | [StatisticsTab.md](StatisticsTab.md) | Per-game seat statistics + team performance |
+| [ResultQuestionsModal.md](ResultQuestionsModal.md) | Editor for a game's additional statistics questions |
 | [MessageTab.md](MessageTab.md) | Publish/replace/clear the message of the day |
 | [ImportTab.md](ImportTab.md) | Sub-tab switcher for the three import flows |
 | [ImportPlayers.md](ImportPlayers.md) | Bulk teams/players import wizard |

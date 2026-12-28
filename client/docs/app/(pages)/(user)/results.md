@@ -32,17 +32,17 @@ signature-count requirements) are specific to self-service.
 
 Returns a copy of `arr` padded with `fill` up to `length` (or truncated if longer) — used to normalize placements/scores/signatureIds arrays (which may be shorter, absent, or longer in the stored document) to always have exactly `PLAYER_COUNT` entries for indexed row rendering.
 
-### `buildPayload(submittedFlag: boolean): { gameId: string; table: number; placements: string[]; scores: number[]; note: string; signatureIds: string[]; submitted: boolean }`
+### `buildPayload(submittedFlag: boolean): { gameId: string; table: number; placements: string[]; scores: number[]; note: string; signatureIds: string[]; statistics?: string; submitted: boolean }`
 
-`useCallback` keyed on `[gameId, tableNumber, placements, scores, note, signatureIds]`. Assembles the object sent to `resultStore.add`/`update`: parses each score string to a number (defaulting invalid ones to `0`), trims the note, and stamps `submitted: submittedFlag`. Shared by both `handleSave` (always `false`) and `handleSubmit` (always `true`).
+`useCallback` keyed on `[gameId, tableNumber, placements, scores, note, signatureIds, questions, answers]`. `statistics` is only included when the game has questions, so installations without that column keep working. Assembles the object sent to `resultStore.add`/`update`: parses each score string to a number (defaulting invalid ones to `0`), trims the note, and stamps `submitted: submittedFlag`. Shared by both `handleSave` (always `false`) and `handleSubmit` (always `true`).
 
 ### `handleSave(): Promise<boolean>`
 
-`useCallback` keyed on `[canSave, saving, existingResult, placements, scores, note, confirm, t, buildPayload, purgeDroppedSignatures, resultStore]`. No-ops (returns `false`) if `!canSave || saving`. If editing an existing result whose local edits both differ from the DB (`valuesDiffer`) and were made against a stale version (`timestampDrifted`), shows a confirm-overwrite dialog first; declining discards local edits in favor of the DB's current values and returns `true` without writing. Otherwise marks `ownSaveRef.current = true` and writes via `resultStore.update`/`add` (a write that reports failure clears the mark and returns `false`), so the resulting realtime update doesn't re-trigger the conflict check against its own write, awaits `purgeDroppedSignatures` to delete the now-unreferenced signature files, and returns whether the save succeeded. It deliberately does **not** lower `signaturesReset` — see "Signature flow".
+`useCallback` keyed on `[canSave, saving, existingResult, placements, scores, note, questions, answers, confirm, t, buildPayload, purgeDroppedSignatures, resultStore]`. No-ops (returns `false`) if `!canSave || saving`. If editing an existing result whose local edits both differ from the DB (`valuesDiffer`) and were made against a stale version (`timestampDrifted`), shows a confirm-overwrite dialog first; declining discards local edits in favor of the DB's current values and returns `true` without writing. Otherwise marks `ownSaveRef.current = true` and writes via `resultStore.update`/`add` (a write that reports failure clears the mark and returns `false`), so the resulting realtime update doesn't re-trigger the conflict check against its own write, awaits `purgeDroppedSignatures` to delete the now-unreferenced signature files, and returns whether the save succeeded. It deliberately does **not** lower `signaturesReset` — see "Signature flow".
 
 ### `handleSubmit(): Promise<void>`
 
-`useCallback` keyed on `[submitting, canSave, canSubmit, signatureCount, handleSave, confirm, t, buildPayload, existingResult, resultStore]`. No-ops while already `submitting`. Saves first if `canSave` (aborting if that save fails) — which is also what persists a signature reset caused by an edit. If `canSubmit` is still false, shows the "collect all 4 signatures" dialog (`signatureCount < PLAYER_COUNT`) or a general "submission blocked" dialog otherwise, then returns. Otherwise shows a confirm-submit dialog; on confirmation, writes the payload with `submitted: true`.
+`useCallback` keyed on `[submitting, canSave, canSubmit, answersComplete, signatureCount, handleSave, confirm, t, buildPayload, existingResult, resultStore]`. No-ops while already `submitting`. Saves first if `canSave` (aborting if that save fails) — which is also what persists a signature reset caused by an edit. If `canSubmit` is still false, shows the "answer the required questions" dialog (`!answersComplete`), the "collect all 4 signatures" dialog (`signatureCount < PLAYER_COUNT`) or a general "submission blocked" dialog otherwise, then returns. Otherwise shows a confirm-submit dialog; on confirmation, writes the payload with `submitted: true`.
 
 ### `invalidateSignatures(): void`
 
@@ -63,6 +63,10 @@ Returns a copy of `arr` padded with `fill` up to `length` (or truncated if longe
 ### `seedForm(result: Result | undefined): void`
 
 `useCallback` with no deps. Replaces the whole local form with `result`'s placements, scores, note and signature ids (blank when `undefined`), sets `acknowledgedAtRef` to its `$updatedAt` (`null` when there is no result yet), and clears `ownSaveRef`, `editedRef`, the dropped-signature queue and `signaturesReset` — i.e. puts the screen in the state of a fresh load of that result. Used by the focus refresh and by the first-sighting branch of the `existingResult` effect.
+
+### `handleSetAnswer(questionId: string, index: number, value: string): void`
+
+`useCallback` keyed on `[invalidateSignatures]`. Marks the form as edited, updates one statistics answer via [`setAnswer`](../../../lib/utils/result-questions.md) and calls `invalidateSignatures`.
 
 ### `handleSetNote(v: string): void`
 
@@ -119,11 +123,21 @@ rather than being locked out of its own result.
 The note is exempt — it is not part of what the placement/score signatures
 attest to, and editing it does not reset them.
 
-`canSign` (whether a signature button does anything) is exactly `canSave`:
+`canSign` (whether a signature button does anything) is `canSave` plus
+`answersComplete` (see "Additional statistics"):
 the game accepts results, the result is not submitted, and the placements/scores
 currently form a valid, conflict-free combination. There is no
 "someone already signed, so let the rest sign regardless" exemption any
 more — that only existed because signing used to freeze the inputs.
+
+### Additional statistics
+
+[`ResultQuestionFields`](../../../lib/components/results/ResultQuestionFields.md)
+shows the questions configured for the game. Unlike the note, an answer is
+part of what gets signed: changing one resets all signatures. That is why
+missing required (or invalid) answers already block signing, not just
+submitting — otherwise a table would collect four signatures only to lose
+them by filling in the answer it forgot. They don't block saving.
 
 ### Late entry
 

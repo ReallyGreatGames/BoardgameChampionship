@@ -5,6 +5,7 @@ import { useTheme } from "@/lib/bootstrap/ThemeProvider";
 import { Combobox } from "@/lib/components/ui/Combobox";
 import { EmptyState } from "@/lib/components/ui/EmptyState";
 import { InfoButton } from "@/lib/components/ui/InfoButton";
+import { QuestionStatistics } from "@/lib/components/statistics/QuestionStatistics";
 import { SeatCard } from "@/lib/components/statistics/SeatCard";
 import { TeamPerformanceTable } from "@/lib/components/statistics/TeamPerformanceTable";
 import { useResultStore } from "@/lib/stores/appwrite/result-store";
@@ -120,6 +121,17 @@ export function StatisticsTab() {
           <TeamPerformanceTable teamPerformance={teamPerformance} />
         </>
       ) : null}
+
+      {selected && (
+        <>
+          <View style={styles.sectionDivider} />
+          <QuestionStatistics
+            key={selected.gameId}
+            gameId={selected.gameId}
+            gameName={selected.gameName}
+          />
+        </>
+      )}
     </ScrollView>
   );
 }

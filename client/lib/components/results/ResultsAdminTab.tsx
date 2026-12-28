@@ -33,6 +33,14 @@ import {
   hasScorePlacementConflict,
   isValidPlacementCombo,
 } from "@/lib/utils/placements";
+import {
+  areAnswersComplete,
+  parseAnswers,
+  parseQuestions,
+  serializeAnswers,
+  setAnswer,
+  type AnswerDrafts,
+} from "@/lib/utils/result-questions";
 import { resolveEffectiveTimer, resolveGameId, teamName } from "@/lib/utils";
 import { localizeText } from "@/lib/i18n/content";
 import { ChipGroup } from "@/lib/components/ui/ChipGroup";
@@ -41,6 +49,7 @@ import { useDialog } from "@/lib/components/ui/Dialog";
 import { EmptyState } from "@/lib/components/ui/EmptyState";
 import { PlayerResultsSheet } from "@/lib/components/results/PlayerResultsSheet";
 import { PlayerResultRow, type PlayerResultRowHandle } from "@/lib/components/results/PlayerResultRow";
+import { ResultQuestionFields } from "@/lib/components/results/ResultQuestionFields";
 import { ResultsFilterDialog } from "@/lib/components/results/ResultsFilterDialog";
 import { ScoreNavBar } from "@/lib/components/results/ScoreNavBar";
 import { ScoreSignatureModal } from "@/lib/components/results/ScoreSignatureModal";
@@ -94,6 +103,7 @@ export function ResultsAdminTab() {
   const [placements, setPlacements] = useState<string[]>(Array(PLAYER_COUNT).fill(""));
   const [scores, setScores] = useState<string[]>(Array(PLAYER_COUNT).fill(""));
   const [note, setNote] = useState("");
+  const [answers, setAnswers] = useState<AnswerDrafts>({});
   const [submitted, setSubmitted] = useState(false);
   const [sigModalIdx, setSigModalIdx] = useState<number | null>(null);
   const [modalSvg, setModalSvg] = useState<string | null>(null);
@@ -184,6 +194,9 @@ export function ResultsAdminTab() {
     () => timerSettingsCollection.find((g) => g.$id === selectedGameId),
     [timerSettingsCollection, selectedGameId],
   );
+
+  const rawQuestions = gameTimerSettings?.resultQuestions;
+  const questions = useMemo(() => parseQuestions(rawQuestions), [rawQuestions]);
 
   const seatsByTable = useMemo(() => {
     const map = new Map<number, TimerSeat[]>();
@@ -330,6 +343,7 @@ export function ResultsAdminTab() {
         : Array(PLAYER_COUNT).fill(""),
     );
     setNote(currentResult?.note ?? "");
+    setAnswers(parseAnswers(currentResult?.statistics));
     setSubmitted(currentResult?.submitted ?? false);
   }, [currentResult, currentTableIdx]);
 
@@ -378,6 +392,9 @@ export function ResultsAdminTab() {
         scores: scores.map((s) => parseFloat(s) || 0),
         note: note.trim(),
         signatureIds: currentResult?.signatureIds ?? Array(PLAYER_COUNT).fill(""),
+        ...(questions.length > 0
+          ? { statistics: serializeAnswers(questions, answers) }
+          : {}),
         submitted,
       };
       if (currentResult) {
@@ -388,7 +405,7 @@ export function ResultsAdminTab() {
     } finally {
       setSaving(false);
     }
-  }, [currentTable, selectedGameId, saving, placements, scores, note, submitted, currentResult, resultStore, confirm, t]);
+  }, [currentTable, selectedGameId, saving, placements, scores, note, questions, answers, submitted, currentResult, resultStore, confirm, t]);
 
   const handleSetPlacement = useCallback((seatIdx: number, value: string) => {
     setPlacements((prev) => {
@@ -457,6 +474,7 @@ export function ResultsAdminTab() {
     () => placements.every(Boolean) && !isValidPlacementCombo(placements),
     [placements],
   );
+  const answersIncomplete = !areAnswersComplete(questions, answers);
   const sigIds = currentResult?.signatureIds ?? [];
   const missingSig = sigIds.length > 0 && sigIds.some((id) => !id);
 
@@ -675,7 +693,7 @@ export function ResultsAdminTab() {
             ))}
 
             {}
-            {(missingSig || scoreConflict || placementInvalid) && (
+            {(missingSig || scoreConflict || placementInvalid || answersIncomplete) && (
               <View style={styles.warningGroup}>
                 {missingSig && (
                   <View style={styles.warningRow}>
@@ -695,8 +713,26 @@ export function ResultsAdminTab() {
                     <Text style={styles.warningText}>{t("warnPlacementInvalid")}</Text>
                   </View>
                 )}
+                {answersIncomplete && (
+                  <View style={styles.warningRow}>
+                    <Ionicons name="alert-circle-outline" size={15} color={colors.error} />
+                    <Text style={styles.warningText}>{t("warnAnswersIncomplete")}</Text>
+                  </View>
+                )}
               </View>
             )}
+
+            <ResultQuestionFields
+              questions={questions}
+              answers={answers}
+              playerNames={Array.from(
+                { length: PLAYER_COUNT },
+                (_, i) => currentTable?.players[i]?.name ?? `P${i + 1}`,
+              )}
+              onChange={(questionId, index, value) =>
+                setAnswers((prev) => setAnswer(prev, questionId, index, value))
+              }
+            />
 
             <TextInput
               ref={noteRef}

@@ -17,6 +17,9 @@ helpers in [`lib/utils.ts`](../utils.md)).
 | [message-of-the-day.md](message-of-the-day.md) | Which message of the day counts and whether it has expired |
 | [placements.md](placements.md) | Validation of placements and computation of tournament points/team rankings |
 | [player-results.md](player-results.md) | One player's table, place, score and points in one game |
+| [result-questions.md](result-questions.md) | Parsing/validation of additional result questions and answers |
+| [result-question-stats.md](result-question-stats.md) | Summaries and JSON/CSV export of those answers |
 | [result-window.md](result-window.md) | Whether a game currently accepts results from players |
+| [save-text-file.md](save-text-file.md) | Download/share a generated text file on every platform |
 | [statistics.md](statistics.md) | Per-seat statistics and team-performance evaluation across all results |
 | [timerColors.md](timerColors.md) | Player-color palettes for the timer |

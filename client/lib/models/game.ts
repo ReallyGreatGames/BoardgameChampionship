@@ -5,4 +5,5 @@ export type Game = {
   roundSecondsTotal: number;
   direction: "up" | "down";
   colors: string[];
+  resultQuestions?: string | null;
 } & Models.Row & Models.Document;

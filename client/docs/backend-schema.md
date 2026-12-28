@@ -28,3 +28,24 @@ New table with the id `message_of_the_day`:
 
 Without the table the app keeps working: no banner is shown, and publishing
 reports an error.
+
+## Additional result statistics (#84)
+
+| Table | New column | Type | Size | Required | Default |
+|---|---|---|---|---|---|
+| `games` | `resultQuestions` | string | 20000 | no | null |
+| `results` | `statistics` | string | 20000 | no | null |
+
+- **Permissions:** unchanged. Admins need update access to `games`, which the
+  timer settings already require.
+- `games.resultQuestions` is a JSON array of
+  [`ResultQuestion`](lib/models/result-question.md).
+- `results.statistics` is a JSON object from question id to a list of answers:
+  one entry for a question asked per table, four (in seat order) for one
+  asked per player. Unanswered is `null`. Example:
+  `{"66f…a1":[true],"66f…b2":["Red","Blue",null,"Green"]}`
+
+Create **both** columns before setting up the first question. Appwrite rejects
+a write that contains an unknown column, so with only `resultQuestions` in
+place, tables of a game with questions couldn't save their results. Games
+without questions never send `statistics` and are unaffected.
