@@ -8,8 +8,8 @@
 
 ## Purpose
 
-Tab switcher hosting the six admin surfaces: results, rankings,
-statistics, schedule, tournament settings (+ feature flags), and data import.
+Tab switcher hosting the seven admin surfaces: results, rankings,
+statistics, schedule, message of the day, tournament settings (+ feature flags), and data import.
 
 ## Exports
 
@@ -25,7 +25,7 @@ Renders the horizontal tab bar and the active tab's content. Holds `activeTab: T
 
 | Type | Definition | Meaning |
 | --- | --- | --- |
-| `Tab` | `"results" \| "rankings" \| "statistics" \| "schedule" \| "tournamentSettings" \| "import"` | The six admin dashboard sections; also the key type for `TABS` and `activeTab`. |
+| `Tab` | `"results" \| "rankings" \| "statistics" \| "schedule" \| "message" \| "tournamentSettings" \| "import"` | The seven admin dashboard sections; also the key type for `TABS` and `activeTab`. |
 
 ### `makeStyles(colors: ReturnType<typeof useTheme>["colors"]): StyleSheet`
 
@@ -48,6 +48,7 @@ Each tab is a plain conditional render (`{activeTab === "..." && <Tab
 - [`RankingsTab`](../../../../lib/components/admin/RankingsTab.md)
 - [`StatisticsTab`](../../../../lib/components/admin/StatisticsTab.md)
 - [`ScheduleList`](../../../../lib/components/schedule/Schedule.md)
+- [`MessageTab`](../../../../lib/components/admin/MessageTab.md)
 - [`TournamentSettings`](../../../../lib/components/admin/TournamentSettings.md) + [`FeatureFlags`](../../../../lib/components/admin/FeatureFlags.md)
 - [`ImportTab`](../../../../lib/components/admin/ImportTab.md)
 

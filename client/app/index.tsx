@@ -6,6 +6,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../lib/auth";
 import { useTheme } from "../lib/bootstrap/ThemeProvider";
 import { ActiveScheduleCard } from "@/lib/components/schedule/ActiveScheduleCard";
+import { MessageBanner } from "@/lib/components/home/MessageBanner";
 import { NowPlayingCard } from "@/lib/components/home/NowPlayingCard";
 import { ParticipantHero } from "@/lib/components/home/ParticipantHero";
 import { PlayerGameList } from "@/lib/components/home/PlayerGameList";
@@ -95,6 +96,8 @@ export default function Index() {
     <View style={styles.container}>
       <ParticipantHero onMenuPress={openMenu} />
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+        <MessageBanner />
+
         {currentMatch && (
           <View style={styles.section}>
             <Text style={styles.sectionLabel}>{t("nowPlaying")}</Text>

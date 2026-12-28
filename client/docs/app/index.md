@@ -25,7 +25,7 @@ the match card.
 
 | Export | Signature | Purpose |
 | --- | --- | --- |
-| `Index` (default) | `(): JSX.Element` | Screen component for `/`. Logged-out: renders `WelcomeScreen`. Logged-in: renders the hero plus the now-playing, up-next, and results sections described above. Also fires the deterministic post-auth redirect. |
+| `Index` (default) | `(): JSX.Element` | Screen component for `/`. Logged-out: renders `WelcomeScreen`. Logged-in: renders the hero plus the message banner, now-playing, up-next, and results sections described above. Also fires the deterministic post-auth redirect. |
 
 ### Internal: `openMenu(): void`
 
@@ -61,6 +61,11 @@ takes up to 3 items after the currently-active one (or from the start if
 nothing's active), and filters out already-finished ones. It's only
 rendered when there is no current match — mid-round, the results list
 already shows what's coming, and the round countdown is what matters.
+
+### Message of the day
+
+[`MessageBanner`](../lib/components/home/MessageBanner.md) is the first item
+in the scroll content, above whatever is playing.
 
 ## Related
 

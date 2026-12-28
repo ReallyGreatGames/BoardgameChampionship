@@ -4,6 +4,7 @@ import {
   useImportActivity,
 } from "@/lib/components/admin/ImportActivityContext";
 import { ImportTab } from "@/lib/components/admin/ImportTab";
+import { MessageTab } from "@/lib/components/admin/MessageTab";
 import { RankingsTab } from "@/lib/components/admin/RankingsTab";
 import { StatisticsTab } from "@/lib/components/admin/StatisticsTab";
 import { ResultsAdminTab } from "@/lib/components/results/ResultsAdminTab";
@@ -15,13 +16,14 @@ import { useTheme } from "../../../../lib/bootstrap/ThemeProvider";
 import { TournamentSettings } from "@/lib/components/admin/TournamentSettings";
 import { inset, space } from "../../../../lib/theme/spacing";
 
-type Tab = "results" | "rankings" | "statistics" | "schedule" | "tournamentSettings" | "import";
+type Tab = "results" | "rankings" | "statistics" | "schedule" | "message" | "tournamentSettings" | "import";
 
 const TABS: { key: Tab }[] = [
   { key: "results" },
   { key: "rankings" },
   { key: "statistics" },
   { key: "schedule" },
+  { key: "message" },
   { key: "tournamentSettings" },
   { key: "import" },
 ];
@@ -82,6 +84,7 @@ function AdminDashboardContent() {
         {activeTab === "rankings" && <RankingsTab />}
         {activeTab === "statistics" && <StatisticsTab />}
         {activeTab === "schedule" && <ScheduleList />}
+        {activeTab === "message" && <MessageTab />}
         {activeTab === "tournamentSettings" && (
           <ScrollView
             contentContainerStyle={styles.settingsScroll}

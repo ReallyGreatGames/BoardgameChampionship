@@ -14,6 +14,7 @@ helpers in [`lib/utils.ts`](../utils.md)).
 | [upload-lottery-photo.md](upload-lottery-photo.md) | Chunked lottery-photo upload straight over the Appwrite REST endpoint |
 | [lottery-draw.md](lottery-draw.md) | Pure weighted-draw algorithm for options lotteries |
 | [options-lottery.md](options-lottery.md) | Raw-row ↔ derived-shape conversion and lookups for options lotteries |
+| [message-of-the-day.md](message-of-the-day.md) | Which message of the day counts and whether it has expired |
 | [placements.md](placements.md) | Validation of placements and computation of tournament points/team rankings |
 | [player-results.md](player-results.md) | One player's table, place, score and points in one game |
 | [result-window.md](result-window.md) | Whether a game currently accepts results from players |

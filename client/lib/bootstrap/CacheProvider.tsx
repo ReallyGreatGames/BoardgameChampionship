@@ -1,5 +1,6 @@
 import { useEffect } from "react";
 import { useFeatureFlagStore } from "../stores/appwrite/feature-flag-store";
+import { useMessageStore } from "../stores/appwrite/message-store";
 import { useRuleStore } from "../stores/appwrite/rule-store";
 import { useScheduleStore } from "../stores/appwrite/schedule-store";
 import { useTableBellStore } from "../stores/appwrite/table-bell-store";
@@ -31,6 +32,7 @@ const CACHE_TARGETS: CacheTarget[] = [
   { store: useTimerSeatStore },
   { store: useTimerSettingsStore },
   { store: useTableBellStore },
+  { store: useMessageStore },
 ];
 
 const PERSIST_DEBOUNCE_MS = 400;

@@ -4,8 +4,8 @@
 
 The participant start page ([`app/index.tsx`](../../../app/index.md)):
 a branded hero, the match that's running right now, and the player's own
-running score. Every component here is presentational — all of the data
-they render comes from
+running score. Apart from `MessageBanner`, every component here is
+presentational — all of the data they render comes from
 [`useParticipantOverview`](../../hooks/useParticipantOverview.md).
 
 The two older home-screen widgets, [`ActiveScheduleCard`](../schedule/ActiveScheduleCard.md)
@@ -18,6 +18,7 @@ running at all.
 
 | File | Purpose |
 |---|---|
+| [MessageBanner.md](MessageBanner.md) | The admins' message of the day |
 | [NowPlayingCard.md](NowPlayingCard.md) | The running match: game, table, opponents, round countdown, "open match" |
 | [ParticipantHero.md](ParticipantHero.md) | Branded header: menu button, tournament logo, greeting, team |
 | [PlayerGameList.md](PlayerGameList.md) | One row per game of the tournament with placement and points |

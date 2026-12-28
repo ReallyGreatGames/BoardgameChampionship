@@ -5,7 +5,7 @@
 The tabs of the admin dashboard
 ([`app/(pages)/(admin)/admin/index.tsx`](../../../app/(pages)/(admin)/admin/index.md)):
 results (delegated to [`lib/components/results`](../results/README.md)),
-rankings, statistics, data import, feature flags, and tournament settings.
+rankings, statistics, message of the day, data import, feature flags, and tournament settings.
 
 ## Files
 
@@ -13,6 +13,7 @@ rankings, statistics, data import, feature flags, and tournament settings.
 |---|---|
 | [RankingsTab.md](RankingsTab.md) | Team/player tournament-points ranking |
 | [StatisticsTab.md](StatisticsTab.md) | Per-game seat statistics + team performance |
+| [MessageTab.md](MessageTab.md) | Publish/replace/clear the message of the day |
 | [ImportTab.md](ImportTab.md) | Sub-tab switcher for the three import flows |
 | [ImportPlayers.md](ImportPlayers.md) | Bulk teams/players import wizard |
 | [ImportTables.md](ImportTables.md) | Bulk table-seating import wizard |
