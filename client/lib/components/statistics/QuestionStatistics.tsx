@@ -2,6 +2,8 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/lib/bootstrap/ThemeProvider";
+import { CountBar } from "@/lib/components/statistics/CountBar";
+import { HistogramChart } from "@/lib/components/statistics/HistogramChart";
 import { Button } from "@/lib/components/ui/Button";
 import { localizeOptionText } from "@/lib/i18n/content";
 import type { ResultQuestion } from "@/lib/models/result-question";
@@ -10,6 +12,7 @@ import { useTableStore } from "@/lib/stores/appwrite/table-store";
 import { useTimerSettingsStore } from "@/lib/stores/appwrite/timer-settings-store";
 import { inset, space } from "@/lib/theme/spacing";
 import { fonts, type } from "@/lib/theme/typography";
+import { buildHistogram } from "@/lib/utils/histogram";
 import {
   buildStatisticsExport,
   statisticsToCsv,
@@ -38,7 +41,18 @@ export function QuestionStatistics({ gameId, gameName, onEdit }: Props) {
 
   const questions = useMemo(() => parseQuestions(rawQuestions), [rawQuestions]);
   const summaries = useMemo(
-    () => questions.map((q) => ({ question: q, ...summarizeQuestion(q, results, gameId) })),
+    () =>
+      questions.map((question) => {
+        const summary = summarizeQuestion(question, results, gameId);
+        const isFreeNumber = summary.numbers !== null && question.options.length === 0;
+        return {
+          question,
+          ...summary,
+          histogram: isFreeNumber
+            ? buildHistogram(summary.counts, question.type === "integer")
+            : null,
+        };
+      }),
     [questions, results, gameId],
   );
   const hasResults = results.some((r) => r.gameId === gameId && r.submitted);
@@ -49,6 +63,9 @@ export function QuestionStatistics({ gameId, gameName, onEdit }: Props) {
   const formatNumber = (value: number) =>
     value.toLocaleString(i18n.language, { maximumFractionDigits: 2 });
 
+  const formatExact = (value: number) =>
+    value.toLocaleString(i18n.language, { maximumFractionDigits: 20 });
+
   const valueLabel = (question: ResultQuestion, value: string) => {
     if (question.type === "boolean") {
       return t(value === "true" ? "yes" : "no");
@@ -56,7 +73,7 @@ export function QuestionStatistics({ gameId, gameName, onEdit }: Props) {
     if (question.type === "string") {
       return value;
     }
-    return Number(value).toLocaleString(i18n.language, { maximumFractionDigits: 20 });
+    return formatExact(Number(value));
   };
 
   const download = async (format: "json" | "csv") => {
@@ -109,7 +126,7 @@ export function QuestionStatistics({ gameId, gameName, onEdit }: Props) {
 
       {questions.length === 0 && <Text style={styles.meta}>{t("noQuestions")}</Text>}
 
-      {summaries.map(({ question, answered, counts, numbers }) => (
+      {summaries.map(({ question, answered, counts, numbers, histogram }) => (
         <View key={question.id} style={styles.card}>
           <Text style={styles.label}>{labelOf(question)}</Text>
           <Text style={styles.meta}>
@@ -127,15 +144,24 @@ export function QuestionStatistics({ gameId, gameName, onEdit }: Props) {
             </View>
           )}
 
+          {histogram && (
+            <HistogramChart
+              histogram={histogram}
+              formatValue={formatExact}
+              accessibilityLabel={t("chartLabel", { question: labelOf(question) })}
+            />
+          )}
+
           {numbers && <Text style={styles.meta}>{t("numberCounts")}</Text>}
           {answered > 0 &&
             counts.map(({ value, count }) => (
-              <View key={value} style={styles.countRow}>
-                <Text style={styles.countLabel}>{valueLabel(question, value)}</Text>
-                <Text style={styles.countValue}>
-                  {count}× · {Math.round((count / answered) * 100)}%
-                </Text>
-              </View>
+              <CountBar
+                key={value}
+                label={valueLabel(question, value)}
+                count={count}
+                total={answered}
+                showBar={!histogram}
+              />
             ))}
         </View>
       ))}
@@ -187,21 +213,6 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       fontSize: 22,
       lineHeight: 26,
       color: colors.text,
-    },
-    countRow: {
-      flexDirection: "row",
-      justifyContent: "space-between",
-      gap: space[3],
-      maxWidth: 360,
-    },
-    countLabel: {
-      ...type.body,
-      color: colors.text,
-      flex: 1,
-    },
-    countValue: {
-      ...type.body,
-      color: colors.textSecondary,
     },
   });
 }

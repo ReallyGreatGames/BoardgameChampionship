@@ -25,11 +25,17 @@ downloads work without questions too (places, scores and notes) and are
 disabled until a result has been submitted. The CSV starts with a UTF-8 byte
 order mark so Excel reads umlauts correctly.
 
+Free numbers get a [`HistogramChart`](HistogramChart.md) above the exact
+counts. Yes/no, text and predefined values have no number scale, so each
+answer gets a bar in its [`CountBar`](CountBar.md) instead; so do free numbers
+while only one value was entered.
+
 ## Used by
 
 - [`lib/components/admin/StatisticsTab.tsx`](../admin/StatisticsTab.md)
 
 ## Related
 
+- [`histogram.ts`](../../utils/histogram.md)
 - [`result-question-stats.ts`](../../utils/result-question-stats.md), [`save-text-file.ts`](../../utils/save-text-file.md)
 - [`GameSettings`](../admin/GameSettings.md)

@@ -11,6 +11,8 @@ const mocks = {
 const q = loadTs('lib/utils/result-questions.ts', mocks);
 const stats = loadTs('lib/utils/result-question-stats.ts', mocks);
 
+const { buildHistogram } = loadTs('lib/utils/histogram.ts');
+
 const question = (id, type, extra = {}) => ({
   id, type, label: { de: id, en: id }, scope: 'table', required: false, options: [], ...extra,
 });
@@ -95,4 +97,31 @@ test('export has one CSV row per player and neutralises formulas', () => {
   assert.equal(lines[1], '1,1,,,,,,false,4');
   assert.equal(lines[5], `2,1,'=SUM(A1),Team,1,9,"a, ""b""",true,1`);
   assert.equal(lines[8], '2,4,,,4,0,"a, ""b""",true,');
+});
+
+test('histogram keeps gaps, uses round steps and counts every answer', () => {
+  const of = (...values) => values.map((v) => ({ value: String(v), count: 1 }));
+  const total = (h) => h.columns.reduce((sum, c) => sum + c.count, 0);
+  assert.equal(buildHistogram([], true), null);
+  assert.equal(buildHistogram([{ value: '3', count: 9 }, { value: '4', count: 0 }], true), null);
+  const gap = buildHistogram([{ value: '2', count: 3 }, { value: '5', count: 1 }], true);
+  assert.deepEqual([gap.mode, gap.columns.map((c) => [c.start, c.count])], ['values', [[2, 3], [3, 0], [4, 0], [5, 1]]]);
+  const wide = buildHistogram(of(-7, 0, 13, 48), true);
+  assert.deepEqual([wide.mode, wide.step, wide.columns[0].start, total(wide)], ['ranges', 5, -10, 4]);
+  const decimals = buildHistogram(of(0.1, 0.2, 0.3, 0.7), false);
+  assert.deepEqual([decimals.step, decimals.columns.map((c) => c.count)], [0.1, [1, 1, 1, 0, 0, 0, 1]]);
+  for (let i = 0; i < 2000; i++) {
+    const integers = i % 2 === 0;
+    const scale = 10 ** ((i % 9) - 3);
+    const values = [...new Set(Array.from({ length: 2 + (i % 20) }, () => {
+      const v = (Math.random() - 0.4) * scale;
+      return integers ? Math.round(v * 1000) : Number(v.toFixed(5));
+    }))];
+    const h = buildHistogram(of(...values), integers);
+    if (values.length < 2) {
+      assert.equal(h, null);
+      continue;
+    }
+    assert.ok(h.columns.length <= 12 && total(h) === values.length, JSON.stringify([values, h]));
+  }
 });
