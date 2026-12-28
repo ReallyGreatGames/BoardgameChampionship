@@ -23,7 +23,7 @@ submitted results of the given game count, everywhere in this file.
 | Property | Type | Meaning |
 |---|---|---|
 | `answered` | `number` | Number of answers given |
-| `counts` | `{ value: string; count: number }[]` | How often each value was given. Predefined values and yes/no keep their order and include zeros; free text is sorted by frequency. Empty for free numbers. |
+| `counts` | `{ value: string; count: number }[]` | How often each value was given. Predefined values and yes/no keep their order and include zeros; free text is sorted by frequency, numbers always by value. |
 | `numbers` | `NumberSummary \| null` | Only for integer/decimal questions with answers |
 
 ## How it works

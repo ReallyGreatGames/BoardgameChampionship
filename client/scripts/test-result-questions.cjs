@@ -74,7 +74,10 @@ test('summaries only use submitted results of the game', () => {
   const b = stats.summarizeQuestion(question('b', 'boolean'), results, 'g');
   assert.deepEqual([b.answered, b.counts], [2, [{ value: 'true', count: 1 }, { value: 'false', count: 1 }]]);
   const n = stats.summarizeQuestion(question('n', 'integer', { scope: 'player' }), results, 'g');
-  assert.deepEqual([n.answered, n.counts, n.numbers], [4, [], { min: 1, avg: 2.5, median: 2.5, max: 4 }]);
+  assert.deepEqual([n.answered, n.counts, n.numbers], [4, ['1', '2', '3', '4'].map((value) => ({ value, count: 1 })), { min: 1, avg: 2.5, median: 2.5, max: 4 }]);
+  const entered = [10, 9, null, 10];
+  const d = stats.summarizeQuestion(question('n', 'integer', { scope: 'player' }), [{ gameId: 'g', table: 1, submitted: true, statistics: JSON.stringify({ n: entered }) }], 'g');
+  assert.deepEqual(d.counts, [{ value: '9', count: 1 }, { value: '10', count: 2 }]);
 });
 
 test('export has one CSV row per player and neutralises formulas', () => {

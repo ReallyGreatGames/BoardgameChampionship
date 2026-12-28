@@ -12,7 +12,7 @@ rankings, statistics, games, message of the day, data import, feature flags, and
 | File | Purpose |
 |---|---|
 | [RankingsTab.md](RankingsTab.md) | Team/player tournament-points ranking |
-| [StatisticsTab.md](StatisticsTab.md) | Per-game seat statistics + team performance |
+| [StatisticsTab.md](StatisticsTab.md) | Per-game seat statistics + additional statistics |
 | [AdminTabBar.md](AdminTabBar.md) | Two-level navigation of the dashboard |
 | [GamesTab.md](GamesTab.md) | All games with what is set up for each |
 | [GameSettings.md](GameSettings.md) | Everything that is set up for one game |

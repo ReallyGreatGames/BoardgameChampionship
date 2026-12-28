@@ -68,19 +68,21 @@ export function summarizeQuestion(
     .filter((v): v is AnswerValue => v !== null);
 
   const isNumeric = question.type === "integer" || question.type === "decimal";
-  const showCounts = !isNumeric || question.options.length > 0;
   const fixed = question.type === "boolean" ? ["true", "false"] : question.options;
   const counts = new Map<string, number>(fixed.map((value) => [value, 0]));
-  if (showCounts) {
-    for (const value of values) {
-      counts.set(String(value), (counts.get(String(value)) ?? 0) + 1);
-    }
+  for (const value of values) {
+    counts.set(String(value), (counts.get(String(value)) ?? 0) + 1);
   }
 
   const entries = [...counts].map(([value, count]) => ({ value, count }));
+  if (isNumeric) {
+    entries.sort((a, b) => Number(a.value) - Number(b.value));
+  } else if (fixed.length === 0) {
+    entries.sort((a, b) => b.count - a.count);
+  }
   return {
     answered: values.length,
-    counts: fixed.length > 0 ? entries : entries.sort((a, b) => b.count - a.count),
+    counts: entries,
     numbers: isNumeric ? summarizeNumbers(values as number[]) : null,
   };
 }

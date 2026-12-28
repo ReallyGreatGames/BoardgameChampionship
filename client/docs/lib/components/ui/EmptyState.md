@@ -24,4 +24,3 @@ Centered placeholder message for empty lists/sections.
 - [`app/(pages)/(user)/lottery.tsx`](../../../app/(pages)/(user)/lottery.md)
 - [`lib/components/admin/RankingsTab.tsx`](../admin/RankingsTab.md), [`StatisticsTab.tsx`](../admin/StatisticsTab.md)
 - [`lib/components/results/ResultsAdminTab.tsx`](../results/ResultsAdminTab.md), [`PlayerResultsSheet.tsx`](../results/PlayerResultsSheet.md)
-- [`lib/components/statistics/TeamPerformanceTable.tsx`](../statistics/TeamPerformanceTable.md)

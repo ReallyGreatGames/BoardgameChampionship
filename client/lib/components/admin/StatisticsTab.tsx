@@ -7,13 +7,11 @@ import { EmptyState } from "@/lib/components/ui/EmptyState";
 import { InfoButton } from "@/lib/components/ui/InfoButton";
 import { QuestionStatistics } from "@/lib/components/statistics/QuestionStatistics";
 import { SeatCard } from "@/lib/components/statistics/SeatCard";
-import { TeamPerformanceTable } from "@/lib/components/statistics/TeamPerformanceTable";
 import { useResultStore } from "@/lib/stores/appwrite/result-store";
 import { useScheduleStore } from "@/lib/stores/appwrite/schedule-store";
-import { useTableStore } from "@/lib/stores/appwrite/table-store";
 import { inset, space } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
-import { computeSeatStats, computeTeamSeatPerformance } from "@/lib/utils/statistics";
+import { computeSeatStats } from "@/lib/utils/statistics";
 import { localizeText } from "@/lib/i18n/content";
 
 type Props = {
@@ -28,7 +26,6 @@ export function StatisticsTab({ initialGameId, onEditQuestions }: Props) {
 
   const { collection: schedules } = useScheduleStore();
   const { collection: results } = useResultStore();
-  const tables = useTableStore((s) => s.collection);
 
   const [selectedGameId, setSelectedGameId] = useState<string | null>(initialGameId ?? null);
 
@@ -84,13 +81,6 @@ export function StatisticsTab({ initialGameId, onEditQuestions }: Props) {
 
   const selected = gameStatsList.find((g) => g.gameId === selectedGameId) ?? null;
 
-  const teamPerformance = useMemo(() => {
-    if (!selected) {
-      return [];
-    }
-    return computeTeamSeatPerformance(results, tables, selected.gameId, selected.seatStats);
-  }, [results, tables, selected]);
-
   if (games.length === 0) {
     return <EmptyState message={t("noGames")} />;
   }
@@ -120,10 +110,6 @@ export function StatisticsTab({ initialGameId, onEditQuestions }: Props) {
               <SeatCard key={s.seat} seat={s} />
             ))}
           </View>
-
-          <View style={styles.sectionDivider} />
-
-          <TeamPerformanceTable teamPerformance={teamPerformance} />
         </>
       ) : null}
 
@@ -134,8 +120,8 @@ export function StatisticsTab({ initialGameId, onEditQuestions }: Props) {
             key={selected.gameId}
             gameId={selected.gameId}
             gameName={selected.gameName}
-          onEdit={() => onEditQuestions(selected.gameId)}
-        />
+            onEdit={() => onEditQuestions(selected.gameId)}
+          />
         </>
       )}
     </ScrollView>

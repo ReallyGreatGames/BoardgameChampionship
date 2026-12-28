@@ -49,8 +49,15 @@ export function QuestionStatistics({ gameId, gameName, onEdit }: Props) {
   const formatNumber = (value: number) =>
     value.toLocaleString(i18n.language, { maximumFractionDigits: 2 });
 
-  const valueLabel = (question: ResultQuestion, value: string) =>
-    question.type === "boolean" ? t(value === "true" ? "yes" : "no") : value;
+  const valueLabel = (question: ResultQuestion, value: string) => {
+    if (question.type === "boolean") {
+      return t(value === "true" ? "yes" : "no");
+    }
+    if (question.type === "string") {
+      return value;
+    }
+    return Number(value).toLocaleString(i18n.language, { maximumFractionDigits: 20 });
+  };
 
   const download = async (format: "json" | "csv") => {
     const data = buildStatisticsExport({
@@ -120,12 +127,13 @@ export function QuestionStatistics({ gameId, gameName, onEdit }: Props) {
             </View>
           )}
 
+          {numbers && <Text style={styles.meta}>{t("numberCounts")}</Text>}
           {answered > 0 &&
             counts.map(({ value, count }) => (
               <View key={value} style={styles.countRow}>
                 <Text style={styles.countLabel}>{valueLabel(question, value)}</Text>
                 <Text style={styles.countValue}>
-                  {count} · {Math.round((count / answered) * 100)}%
+                  {count}× · {Math.round((count / answered) * 100)}%
                 </Text>
               </View>
             ))}
@@ -184,6 +192,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       flexDirection: "row",
       justifyContent: "space-between",
       gap: space[3],
+      maxWidth: 360,
     },
     countLabel: {
       ...type.body,

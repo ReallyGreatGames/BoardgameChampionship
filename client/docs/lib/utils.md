@@ -148,7 +148,6 @@ dashboard so the two can't drift apart.
 [`lib/import/*`](import/README.md) (player-, table-import-service, wipe-service),
 [`lib/stores/appwrite/timer-seat-store.ts`](stores/appwrite/timer-seat-store.md),
 [`lib/stores/appwrite/timer-store.ts`](stores/appwrite/timer-store.md),
-[`lib/utils/statistics.ts`](utils/statistics.md),
 and the screens [`active-bells.tsx`](../app/(pages)/(admin)/active-bells.md),
 [`game.tsx`](../app/(pages)/(user)/game.md),
 [`results.tsx`](../app/(pages)/(user)/results.md),
