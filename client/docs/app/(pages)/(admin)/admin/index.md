@@ -8,7 +8,7 @@
 
 ## Purpose
 
-Tab switcher hosting the eight admin surfaces: results, rankings,
+Hosts the eight admin surfaces: results, rankings,
 statistics, schedule, games, message of the day, tournament settings (+ feature flags), and data import.
 
 ## Exports
@@ -19,24 +19,18 @@ statistics, schedule, games, message of the day, tournament settings (+ feature 
 
 ### Internal: `AdminDashboardContent(): JSX.Element`
 
-Renders the horizontal tab bar and the active tab's content. Derives `activeTab: Tab` from the `tab` URL parameter (default `"results"`) and reads `busy` from `useImportActivity()` to disable switching to any tab other than the currently-active one while an import/delete run is in progress.
-
-### Types
-
-| Type | Definition | Meaning |
-| --- | --- | --- |
-| `Tab` | `"results" \| "rankings" \| "statistics" \| "schedule" \| "games" \| "message" \| "tournamentSettings" \| "import"` | The eight admin dashboard sections; also the key type for `TABS` and `activeTab`. |
+Renders [`AdminTabBar`](../../../../lib/components/admin/AdminTabBar.md) and the active tab's content. Derives `activeTab: AdminTab` from the `tab` URL parameter (default `"results"`) and reads `busy` from `useImportActivity()` to disable switching to any tab other than the currently-active one while an import/delete run is in progress.
 
 ### `makeStyles(colors: ReturnType<typeof useTheme>["colors"]): StyleSheet`
 
-Builds all dashboard styles (tab bar, tab states, content area, settings scroll section) from theme colors; memoized via `useMemo` on `colors`.
+Builds all dashboard styles (content area, settings scroll section) from theme colors; memoized via `useMemo` on `colors`.
 
 ## How it works
 
 Wraps its content in
 [`ImportActivityProvider`](../../../../lib/components/admin/ImportActivityContext.md)
-so the tab bar itself can disable switching *away* from the import tab
-while an import/delete run is active (`busy && activeTab !== tab.key`) —
+so the tab bar can be locked (`locked={busy}`) and nobody switches *away*
+from the import tab while an import/delete run is active —
 the same guard the import tab's own internal sub-tab switcher uses.
 
 The open tab, the selected game and where its settings were opened from are
@@ -46,8 +40,8 @@ them.
 
 | Function | Signature | Behavior |
 | --- | --- | --- |
-| `showTab` | `(key: Tab): void` | Switches tabs and clears the game |
-| `openGameSettings` | `(id: string, origin?: Tab): void` | Opens a game in the games tab; `origin` is the tab "back" returns to |
+| `showTab` | `(key: AdminTab): void` | Switches tabs and clears the game |
+| `openGameSettings` | `(id: string, origin?: AdminTab): void` | Opens a game in the games tab; `origin` is the tab "back" returns to |
 | `leaveGameSettings` | `(): void` | Goes to `from`: a route via `goBackTo`, a tab key by switching tabs (statistics keeps the game selected), otherwise the games list |
 
 Each tab is a plain conditional render (`{activeTab === "..." && <Tab
@@ -55,6 +49,7 @@ Each tab is a plain conditional render (`{activeTab === "..." && <Tab
 
 ## Renders
 
+- [`AdminTabBar`](../../../../lib/components/admin/AdminTabBar.md)
 - [`ResultsAdminTab`](../../../../lib/components/results/ResultsAdminTab.md)
 - [`RankingsTab`](../../../../lib/components/admin/RankingsTab.md)
 - [`StatisticsTab`](../../../../lib/components/admin/StatisticsTab.md)

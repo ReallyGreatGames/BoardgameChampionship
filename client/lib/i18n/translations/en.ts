@@ -1,13 +1,12 @@
 const translations = {
   adminDashboard: {
+    groups: { results: "Results", schedule: "Schedule", message: "Message", setup: "Setup" },
     tabs: {
-      results: "Results",
+      results: "Tables",
       rankings: "Rankings",
       statistics: "Statistics",
-      schedule: "Schedule",
       games: "Games",
-      message: "Message",
-      tournamentSettings: "Settings",
+      tournamentSettings: "Tournament",
       import: "Import",
     },
   },
