@@ -576,6 +576,11 @@ const translations = {
       required: "Pflicht zum Einreichen",
       moveUp: "Nach oben",
       remove: "Entfernen",
+      confirmRemove: {
+        title: "Diese Frage entfernen?",
+        message: "Vorhandene Antworten werden dann nicht mehr angezeigt. Die Änderung gilt erst nach dem Speichern.",
+        cancel: "Abbrechen",
+      },
       add: "Frage hinzufügen",
       changeHint: "Beim Entfernen einer Frage werden auch ihre Antworten ausgeblendet.",
       save: "Speichern",

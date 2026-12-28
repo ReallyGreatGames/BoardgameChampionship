@@ -27,6 +27,11 @@ decimal values), and normalized by
 [`normalizeOptions`](../../utils/result-questions.md) on save. Saving
 requires a label in at least one language and options that fit the type.
 
+Removing a question asks for confirmation (`RemoveQuestionButton`, internal).
+The editor mounts its own [`DialogProvider`](../ui/Dialog.md) for that: the
+app-wide one renders its modal outside this sheet, and iOS doesn't reliably
+present it while the sheet is open.
+
 ## Used by
 
 - [`GameSettings.tsx`](GameSettings.md)

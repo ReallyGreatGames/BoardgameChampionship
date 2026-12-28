@@ -572,6 +572,11 @@ const translations = {
       required: "Required to submit",
       moveUp: "Move up",
       remove: "Remove",
+      confirmRemove: {
+        title: "Remove this question?",
+        message: "Its existing answers will no longer be shown. The change takes effect when you save.",
+        cancel: "Cancel",
+      },
       add: "Add question",
       changeHint: "Removing a question also hides its existing answers.",
       save: "Save",

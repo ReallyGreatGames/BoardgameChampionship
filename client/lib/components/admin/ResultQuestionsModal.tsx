@@ -6,7 +6,9 @@ import { useTheme } from "@/lib/bootstrap/ThemeProvider";
 import { BottomSheet, makeSheetStyles } from "@/lib/components/ui/BottomSheet";
 import { Button } from "@/lib/components/ui/Button";
 import { ChipGroup } from "@/lib/components/ui/ChipGroup";
+import { DialogProvider, useDialog } from "@/lib/components/ui/Dialog";
 import { FormField } from "@/lib/components/ui/FormField";
+import { localizeOptionText } from "@/lib/i18n/content";
 import type {
   ResultQuestion,
   ResultQuestionScope,
@@ -29,11 +31,44 @@ type Props = {
   onClose: () => void;
 };
 
+function RemoveQuestionButton({
+  question,
+  onRemove,
+}: {
+  question: string;
+  onRemove: () => void;
+}) {
+  const { t } = useTranslation(["resultQuestions"]);
+  const { confirm } = useDialog();
+
+  const handlePress = async () => {
+    const ok = await confirm({
+      title: t("editor.confirmRemove.title"),
+      message: [question, t("editor.confirmRemove.message")].filter(Boolean).join("\n\n"),
+      confirmLabel: t("editor.remove"),
+      cancelLabel: t("editor.confirmRemove.cancel"),
+      destructive: true,
+    });
+    if (ok) {
+      onRemove();
+    }
+  };
+
+  return (
+    <Button
+      label={t("editor.remove")}
+      icon="trash-outline"
+      variant="ghost"
+      onPress={handlePress}
+    />
+  );
+}
+
 export function ResultQuestionsModal({ gameId, gameName, questions, onClose }: Props) {
   const { colors } = useTheme();
   const sheetStyles = useMemo(() => makeSheetStyles(colors), [colors]);
   const styles = useMemo(() => makeStyles(colors), [colors]);
-  const { t } = useTranslation(["resultQuestions"]);
+  const { t, i18n } = useTranslation(["resultQuestions"]);
   const update = useTimerSettingsStore((s) => s.update);
 
   const [drafts, setDrafts] = useState<Draft[]>(() =>
@@ -104,98 +139,98 @@ export function ResultQuestionsModal({ gameId, gameName, questions, onClose }: P
     >
       {drafts.length === 0 && <Text style={styles.hint}>{t("editor.empty")}</Text>}
 
-      {drafts.map((draft, index) => {
-        const invalid = invalidOptions(draft);
-        return (
-          <View key={draft.id} style={styles.card}>
-            <FormField
-              icon="help-circle-outline"
-              label={t("editor.labelDe")}
-              error={hasLabel(draft) ? undefined : t("editor.labelMissing")}
-            >
-              <TextInput
-                style={sheetStyles.input}
-                value={draft.label.de}
-                onChangeText={(de) => change(draft.id, { label: { ...draft.label, de } })}
-                maxLength={120}
-              />
-            </FormField>
-            <FormField icon="help-circle-outline" label={t("editor.labelEn")}>
-              <TextInput
-                style={sheetStyles.input}
-                value={draft.label.en}
-                onChangeText={(en) => change(draft.id, { label: { ...draft.label, en } })}
-                maxLength={120}
-              />
-            </FormField>
-
-            <FormField icon="options-outline" label={t("editor.type")}>
-              <ChipGroup
-                mode="select"
-                options={TYPES.map((value) => ({ value, label: t(`types.${value}`) }))}
-                value={draft.type}
-                onChange={(value) => change(draft.id, { type: value })}
-              />
-            </FormField>
-
-            <FormField icon="people-outline" label={t("editor.scope")}>
-              <ChipGroup
-                mode="select"
-                options={SCOPES.map((value) => ({ value, label: t(`scopes.${value}`) }))}
-                value={draft.scope}
-                onChange={(value) => change(draft.id, { scope: value })}
-              />
-            </FormField>
-
-            {draft.type !== "boolean" && (
+      <DialogProvider>
+        {drafts.map((draft, index) => {
+          const invalid = invalidOptions(draft);
+          return (
+            <View key={draft.id} style={styles.card}>
               <FormField
-                icon="list-outline"
-                label={t("editor.options")}
-                error={
-                  invalid.length > 0
-                    ? t("editor.optionsInvalid", { values: invalid.join(", ") })
-                    : undefined
-                }
+                icon="help-circle-outline"
+                label={t("editor.labelDe")}
+                error={hasLabel(draft) ? undefined : t("editor.labelMissing")}
               >
                 <TextInput
-                  style={[sheetStyles.input, styles.optionsInput]}
-                  value={draft.optionsText}
-                  onChangeText={(optionsText) => change(draft.id, { optionsText })}
-                  placeholder={t("editor.optionsPlaceholder")}
-                  placeholderTextColor={colors.textPlaceholder}
-                  multiline
+                  style={sheetStyles.input}
+                  value={draft.label.de}
+                  onChangeText={(de) => change(draft.id, { label: { ...draft.label, de } })}
+                  maxLength={120}
                 />
               </FormField>
-            )}
+              <FormField icon="help-circle-outline" label={t("editor.labelEn")}>
+                <TextInput
+                  style={sheetStyles.input}
+                  value={draft.label.en}
+                  onChangeText={(en) => change(draft.id, { label: { ...draft.label, en } })}
+                  maxLength={120}
+                />
+              </FormField>
 
-            <View style={styles.switchRow}>
-              <Text style={styles.switchLabel}>{t("editor.required")}</Text>
-              <Switch
-                value={draft.required}
-                onValueChange={(required) => change(draft.id, { required })}
-                trackColor={{ false: colors.border, true: colors.accent }}
-                thumbColor={colors.text}
-              />
-            </View>
+              <FormField icon="options-outline" label={t("editor.type")}>
+                <ChipGroup
+                  mode="select"
+                  options={TYPES.map((value) => ({ value, label: t(`types.${value}`) }))}
+                  value={draft.type}
+                  onChange={(value) => change(draft.id, { type: value })}
+                />
+              </FormField>
 
-            <View style={styles.actions}>
-              <Button
-                label={t("editor.moveUp")}
-                icon="arrow-up-outline"
-                variant="ghost"
-                onPress={() => moveUp(index)}
-                disabled={index === 0}
-              />
-              <Button
-                label={t("editor.remove")}
-                icon="trash-outline"
-                variant="ghost"
-                onPress={() => setDrafts((prev) => prev.filter((d) => d.id !== draft.id))}
-              />
+              <FormField icon="people-outline" label={t("editor.scope")}>
+                <ChipGroup
+                  mode="select"
+                  options={SCOPES.map((value) => ({ value, label: t(`scopes.${value}`) }))}
+                  value={draft.scope}
+                  onChange={(value) => change(draft.id, { scope: value })}
+                />
+              </FormField>
+
+              {draft.type !== "boolean" && (
+                <FormField
+                  icon="list-outline"
+                  label={t("editor.options")}
+                  error={
+                    invalid.length > 0
+                      ? t("editor.optionsInvalid", { values: invalid.join(", ") })
+                      : undefined
+                  }
+                >
+                  <TextInput
+                    style={[sheetStyles.input, styles.optionsInput]}
+                    value={draft.optionsText}
+                    onChangeText={(optionsText) => change(draft.id, { optionsText })}
+                    placeholder={t("editor.optionsPlaceholder")}
+                    placeholderTextColor={colors.textPlaceholder}
+                    multiline
+                  />
+                </FormField>
+              )}
+
+              <View style={styles.switchRow}>
+                <Text style={styles.switchLabel}>{t("editor.required")}</Text>
+                <Switch
+                  value={draft.required}
+                  onValueChange={(required) => change(draft.id, { required })}
+                  trackColor={{ false: colors.border, true: colors.accent }}
+                  thumbColor={colors.text}
+                />
+              </View>
+
+              <View style={styles.actions}>
+                <Button
+                  label={t("editor.moveUp")}
+                  icon="arrow-up-outline"
+                  variant="ghost"
+                  onPress={() => moveUp(index)}
+                  disabled={index === 0}
+                />
+                <RemoveQuestionButton
+                  question={localizeOptionText(undefined, draft.label, i18n.language).trim()}
+                  onRemove={() => setDrafts((prev) => prev.filter((d) => d.id !== draft.id))}
+                />
+              </View>
             </View>
-          </View>
-        );
-      })}
+          );
+        })}
+      </DialogProvider>
 
       <Button label={t("editor.add")} icon="add" variant="secondary" onPress={add} />
       {drafts.length > 0 && <Text style={styles.hint}>{t("editor.changeHint")}</Text>}
