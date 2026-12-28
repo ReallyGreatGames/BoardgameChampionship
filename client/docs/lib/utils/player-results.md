@@ -32,5 +32,6 @@ Covered by `npm run test:player-results`.
 
 ## Used by
 
+- [`lib/utils/player-drawings.ts`](player-drawings.md)
 - [`lib/hooks/useParticipantOverview.ts`](../hooks/useParticipantOverview.md)
 - [`lib/components/results/PlayerResultsSheet.tsx`](../components/results/PlayerResultsSheet.md)

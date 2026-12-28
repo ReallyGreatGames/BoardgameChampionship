@@ -67,6 +67,11 @@ already shows what's coming, and the round countdown is what matters.
 [`MessageBanner`](../lib/components/home/MessageBanner.md) is the first item
 in the scroll content, above whatever is playing.
 
+### Drawing results
+
+[`DrawingResults`](../lib/components/home/DrawingResults.md) follows directly
+below, also for games that haven't started yet.
+
 ## Related
 
 - [`lib/auth.tsx`](../lib/auth.md), [`lib/routing/useRouter.ts`](../lib/routing/useRouter.md)

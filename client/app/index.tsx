@@ -6,6 +6,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../lib/auth";
 import { useTheme } from "../lib/bootstrap/ThemeProvider";
 import { ActiveScheduleCard } from "@/lib/components/schedule/ActiveScheduleCard";
+import { DrawingResults } from "@/lib/components/home/DrawingResults";
 import { MessageBanner } from "@/lib/components/home/MessageBanner";
 import { NowPlayingCard } from "@/lib/components/home/NowPlayingCard";
 import { ParticipantHero } from "@/lib/components/home/ParticipantHero";
@@ -97,6 +98,7 @@ export default function Index() {
       <ParticipantHero onMenuPress={openMenu} />
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
         <MessageBanner />
+        <DrawingResults />
 
         {currentMatch && (
           <View style={styles.section}>

@@ -147,6 +147,12 @@ const translations = {
     },
   },
   home: {
+    drawings: {
+      heading: "Auslosungsergebnisse",
+      table: "Tisch {{table}}",
+      photos_one: "{{count}} Foto",
+      photos_other: "{{count}} Fotos",
+    },
     welcome: "Willkommen",
     welcomeDescription:
       "Logge dich mit der PIN ein, die auf der Leinwand angezeigt wird.\nWähle danach dein Team und deine Spielernummer.",

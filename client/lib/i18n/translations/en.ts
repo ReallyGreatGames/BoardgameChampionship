@@ -146,6 +146,12 @@ const translations = {
     },
   },
   home: {
+    drawings: {
+      heading: "Drawing results",
+      table: "Table {{table}}",
+      photos_one: "{{count}} photo",
+      photos_other: "{{count}} photos",
+    },
     welcome: "Welcome",
     welcomeDescription:
       "Log in with the PIN shown on the projector.\nThen choose your team and player number.",

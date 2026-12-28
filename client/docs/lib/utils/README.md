@@ -17,6 +17,7 @@ helpers in [`lib/utils.ts`](../utils.md)).
 | [options-lottery.md](options-lottery.md) | Raw-row ↔ derived-shape conversion and lookups for options lotteries |
 | [message-of-the-day.md](message-of-the-day.md) | Which message of the day counts and whether it has expired |
 | [placements.md](placements.md) | Validation of placements and computation of tournament points/team rankings |
+| [player-drawings.md](player-drawings.md) | Which drawing results matter to a player right now |
 | [player-results.md](player-results.md) | One player's table, place, score and points in one game |
 | [result-questions.md](result-questions.md) | Parsing/validation of additional result questions and answers |
 | [result-question-stats.md](result-question-stats.md) | Summaries and JSON/CSV export of those answers |
