@@ -27,7 +27,7 @@ order mark so Excel reads umlauts correctly.
 
 Free numbers get a [`HistogramChart`](HistogramChart.md) above the exact
 counts. Yes/no, text and predefined values have no number scale, so each
-answer gets a bar in its [`CountBar`](CountBar.md) instead; so do free numbers
+answer gets a bar in the [`CountList`](CountList.md) instead; so do free numbers
 while only one value was entered.
 
 ## Used by

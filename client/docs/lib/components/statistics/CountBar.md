@@ -19,4 +19,4 @@ One answer with its count and share, optionally with a bar.
 
 ## Used by
 
-- [`QuestionStatistics.tsx`](QuestionStatistics.md)
+- [`CountList.tsx`](CountList.md)

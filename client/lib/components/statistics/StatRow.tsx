@@ -43,13 +43,12 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
     label: {
       ...type.caption,
       color: colors.textSecondary,
-      width: 80,
+      flex: 1,
     },
     value: {
       ...type.caption,
       color: colors.text,
       fontWeight: "600",
-      flex: 1,
       textAlign: "right",
     },
     sub: {

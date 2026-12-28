@@ -2,7 +2,7 @@ import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/lib/bootstrap/ThemeProvider";
-import { CountBar } from "@/lib/components/statistics/CountBar";
+import { CountList } from "@/lib/components/statistics/CountList";
 import { HistogramChart } from "@/lib/components/statistics/HistogramChart";
 import { Button } from "@/lib/components/ui/Button";
 import { localizeOptionText } from "@/lib/i18n/content";
@@ -153,16 +153,14 @@ export function QuestionStatistics({ gameId, gameName, onEdit }: Props) {
           )}
 
           {numbers && <Text style={styles.meta}>{t("numberCounts")}</Text>}
-          {answered > 0 &&
-            counts.map(({ value, count }) => (
-              <CountBar
-                key={value}
-                label={valueLabel(question, value)}
-                count={count}
-                total={answered}
-                showBar={!histogram}
-              />
-            ))}
+          {answered > 0 && (
+            <CountList
+              counts={counts}
+              total={answered}
+              labelOf={(value) => valueLabel(question, value)}
+              hasChart={histogram !== null}
+            />
+          )}
         </View>
       ))}
     </View>

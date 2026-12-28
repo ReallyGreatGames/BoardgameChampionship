@@ -12,6 +12,7 @@ numbers via [`lib/utils/statistics.ts`](../../utils/statistics.md).
 |---|---|
 | [QuestionStatistics.md](QuestionStatistics.md) | Additional questions: summary, editor button, CSV/JSON download |
 | [HistogramChart.md](HistogramChart.md) | Column chart of entered numbers |
+| [CountList.md](CountList.md) | All answers of a question, collapsed when there are many |
 | [CountBar.md](CountBar.md) | One answer with count, share and optional bar |
 | [SeatCard.md](SeatCard.md) | One seat's win-rate bar, placement pie chart, and score stats |
 | [PlacementLegend.md](PlacementLegend.md) | Legend rows for `SeatCard`'s pie chart |

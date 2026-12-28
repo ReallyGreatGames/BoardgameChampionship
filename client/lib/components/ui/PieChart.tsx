@@ -45,10 +45,12 @@ export function PieChart({ slices, size = 88 }: Props) {
       });
   }, [slices, total, cx, cy, r]);
 
+  const fullCircleColor = total <= 0 ? colors.border : paths.length === 1 ? paths[0].color : null;
+
   return (
     <Svg width={size} height={size}>
-      {total <= 0 ? (
-        <Circle cx={cx} cy={cy} r={r} fill={colors.border} />
+      {fullCircleColor ? (
+        <Circle cx={cx} cy={cy} r={r} fill={fullCircleColor} />
       ) : (
         paths.map((p, i) => (
           <Path key={i} d={p.path} fill={p.color} stroke={colors.surface} strokeWidth={2} />

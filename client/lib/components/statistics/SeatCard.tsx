@@ -140,17 +140,20 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"], isCompact: bo
     },
     row: {
       flexDirection: "row",
+      flexWrap: "wrap",
       alignItems: "flex-start",
       gap: space[3],
     },
     pieSection: {
-      flex: 1,
+      flexGrow: 1,
+      flexBasis: 210,
       flexDirection: "row",
       alignItems: "flex-start",
       gap: space[3],
     },
     scoreStatsColumn: {
-      flex: 1,
+      flexGrow: 1,
+      flexBasis: 140,
       gap: 4,
     },
   });

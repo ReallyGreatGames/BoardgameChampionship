@@ -548,6 +548,8 @@ const translations = {
     answers: "Answers: {{count}}",
     numbers: { min: "Min", avg: "Avg", median: "Median", max: "Max" },
     numberCounts: "How often each number was entered",
+    showAll: "Show all {{count}} values",
+    showLess: "Show less",
     chartLabel: "Distribution of the answers to: {{question}}",
     types: {
       boolean: "Yes/No",

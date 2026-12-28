@@ -17,7 +17,7 @@ swatch and a muted parenthetical sub-value.
 
 | Prop | Type | Meaning |
 |---|---|---|
-| `label` | `string` | The stat's name, shown at a fixed width on the left (truncated to one line). |
+| `label` | `string` | The stat's name, on the left; takes the space `value` leaves over and is truncated to one line, so the value is never cut off. |
 | `value` | `string` | The stat's formatted value, right-aligned. |
 | `sub` | `string \| undefined` | Optional muted text appended after `value` (e.g. a raw count like `(3/10)`); omitted entirely when not given. |
 | `swatchColor` | `string \| undefined` | Optional background color for the small square swatch preceding the label; the swatch renders transparent/unstyled when omitted. |
