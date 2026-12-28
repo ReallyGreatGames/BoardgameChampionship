@@ -21,5 +21,6 @@ helpers in [`lib/utils.ts`](../utils.md)).
 | [result-question-stats.md](result-question-stats.md) | Summaries and JSON/CSV export of those answers |
 | [result-window.md](result-window.md) | Whether a game currently accepts results from players |
 | [save-text-file.md](save-text-file.md) | Download/share a generated text file on every platform |
+| [signature-file.md](signature-file.md) | Build an uploadable SVG signature file on every platform |
 | [statistics.md](statistics.md) | Per-seat statistics and team-performance evaluation across all results |
 | [timerColors.md](timerColors.md) | Player-color palettes for the timer |

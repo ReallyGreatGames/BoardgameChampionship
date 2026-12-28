@@ -183,7 +183,7 @@ export function AppDrawer(props: DrawerContentComponentProps) {
             inactiveTintColor={colors.textMuted}
             labelStyle={{ color: colors.text }}
             icon={({ color, size }) => (
-              <Ionicons name={entry.icon as any} size={size} color={color} />
+              <Ionicons name={entry.icon as any} size={size} color={color as string} />
             )}
           />
         ))}

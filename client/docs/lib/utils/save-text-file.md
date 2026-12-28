@@ -16,6 +16,9 @@ Hands a generated text file to the user on every platform.
   Native's `Share` can't share files on Android, and the folder picker avoids
   an extra dependency. Cancelling the picker resolves silently.
 
+Files are written with `writeSync`: since Expo SDK 58 `File.write()` is async,
+and the share sheet must not open before the content is on disk.
+
 Rejects if the file can't be written.
 
 ## Used by

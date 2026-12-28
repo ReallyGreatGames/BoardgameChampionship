@@ -7,10 +7,10 @@ import { inset, space } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
 import { ui } from "@/lib/theme/ui";
 import { getOptionsLotteriesForGame } from "@/lib/utils/options-lottery";
-import { goBackTo, redirectTo } from "@/lib/utils/navigation";
+import { goBackTo } from "@/lib/utils/navigation";
 import { localizeOptionText, localizeText } from "@/lib/i18n/content";
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -98,8 +98,7 @@ export default function LotteryResultsScreen() {
     goBackTo(from ?? `/(pages)/(user)/lottery?gameId=${gameId}`);
 
   if (!isAdmin) {
-    redirectTo(`/(pages)/(user)/lottery?gameId=${gameId}`);
-    return null;
+    return <Redirect href={`/(pages)/(user)/lottery?gameId=${gameId}`} />;
   }
 
   const isEmpty = sharedInstances.length === 0 && tableCards.length === 0;

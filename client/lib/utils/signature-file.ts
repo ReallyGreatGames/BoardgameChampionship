@@ -15,7 +15,7 @@ export function createSignatureFile(
   }
 
   const file = new FSFile(Paths.cache, `sig_${gameId}_${active}_${Date.now()}.svg`);
-  file.write(svgContent);
+  file.writeSync(svgContent);
   return {
     name,
     type,

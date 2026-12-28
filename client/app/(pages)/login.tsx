@@ -11,6 +11,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  type TextInputInstance,
   TouchableWithoutFeedback,
   View,
 } from "react-native";
@@ -44,7 +45,7 @@ export default function LoginScreen() {
 
   const tapCount = useRef(0);
   const tapTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const passwordRef = useRef<TextInput>(null);
+  const passwordRef = useRef<TextInputInstance>(null);
   const badgeAnim = useRef(new Animated.Value(0)).current;
   const { user } = useAuth();
   const { navigate } = useRouter();

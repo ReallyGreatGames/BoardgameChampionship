@@ -30,7 +30,7 @@ const NativeFormData = installFormDataPatch(class { constructor() { this._parts 
 
 class LocalFile {
   constructor(directory, name) { this.uri = `${directory}/${name}`; }
-  write(text) { this.content = new TextEncoder().encode(text); }
+  writeSync(text) { this.content = new TextEncoder().encode(text); }
   get size() { return this.content.length; }
   async bytes() { return this.content; }
 }

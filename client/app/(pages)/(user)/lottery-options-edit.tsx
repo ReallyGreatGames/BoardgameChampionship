@@ -16,9 +16,9 @@ import { type } from "@/lib/theme/typography";
 import { ui } from "@/lib/theme/ui";
 import { isValidManualResult, validateLotteryConfig } from "@/lib/utils/lottery-draw";
 import { getResultForTable, parseOptionsLottery } from "@/lib/utils/options-lottery";
-import { goBackTo, goTo, redirectTo } from "@/lib/utils/navigation";
+import { goBackTo, goTo } from "@/lib/utils/navigation";
 import { Ionicons } from "@expo/vector-icons";
-import { router, useLocalSearchParams } from "expo-router";
+import { Redirect, router, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import {
@@ -69,8 +69,7 @@ export default function LotteryOptionsEditScreen() {
     goBackTo(from ?? `/(pages)/(user)/lottery?gameId=${gameId}`);
 
   if (!isAdmin) {
-    redirectTo(`/(pages)/(user)/lottery?gameId=${gameId}`);
-    return null;
+    return <Redirect href={`/(pages)/(user)/lottery?gameId=${gameId}`} />;
   }
 
   return (

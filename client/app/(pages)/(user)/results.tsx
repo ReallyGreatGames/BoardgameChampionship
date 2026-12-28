@@ -44,6 +44,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  type TextInputInstance,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -116,7 +117,7 @@ export default function ResultsPage() {
   const handledPromptRef = useRef(0);
 
   const scoreRefs = useRef<(PlayerResultRowHandle | null)[]>([null, null, null, null]);
-  const noteRef = useRef<TextInput | null>(null);
+  const noteRef = useRef<TextInputInstance | null>(null);
 
   const seedForm = useCallback((result: Result | undefined) => {
     acknowledgedAtRef.current = result?.$updatedAt ?? null;

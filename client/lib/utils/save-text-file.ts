@@ -19,7 +19,7 @@ export async function saveTextFile(
   if (Platform.OS === "ios") {
     const file = new File(Paths.cache, name);
     file.create({ overwrite: true });
-    file.write(content);
+    file.writeSync(content);
     await Share.share({ url: file.uri });
     return;
   }
@@ -33,5 +33,5 @@ export async function saveTextFile(
     }
     throw e;
   }
-  directory.createFile(name, mimeType).write(content);
+  directory.createFile(name, mimeType).writeSync(content);
 }

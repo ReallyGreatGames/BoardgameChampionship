@@ -6,6 +6,7 @@ import {
   Switch,
   Text,
   TextInput,
+  type TextInputInstance,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -111,7 +112,7 @@ export function ResultsAdminTab() {
   const [confirmingReset, setConfirmingReset] = useState(false);
 
   const rowRefs = useRef<(PlayerResultRowHandle | null)[]>([null, null, null, null]);
-  const noteRef = useRef<TextInput | null>(null);
+  const noteRef = useRef<TextInputInstance | null>(null);
 
   useEffect(() => {
     const id = setInterval(() => setNow(Date.now()), 1000);

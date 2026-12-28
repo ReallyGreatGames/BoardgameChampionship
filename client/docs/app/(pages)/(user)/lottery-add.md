@@ -33,7 +33,7 @@ Pops the recorded origin via [`goBackTo`](../../../lib/utils/navigation.md), fal
 query param and then to `/(pages)/(user)/lottery?gameId=${gameId}` (the
 lottery list for the current game). Used after a photo upload resolves and
 as the fallback for the back button — see "How it works" for why `from`
-exists. The non-admin bounce uses `redirectTo` instead, since a
+exists. The non-admin bounce returns expo-router's `<Redirect>` instead, since a
 render-phase redirect must not consume a back-history entry.
 
 ### `handleBack(): void`

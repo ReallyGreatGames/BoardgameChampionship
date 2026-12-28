@@ -231,9 +231,9 @@ export default function LotteryScreen() {
             ListHeaderComponent={
               showSectionHeaders ? (
                 <Text style={styles.sectionTitle}>{tOptions("typePhoto")}</Text>
-              ) : null
+              ) : undefined
             }
-            ListFooterComponent={optionsSections || null}
+            ListFooterComponent={optionsSections ? optionsSections : undefined}
             renderItem={({ item, index }) => (
               <Pressable style={styles.tile} onPress={() => setViewerIndex(index)}>
                 <Image
