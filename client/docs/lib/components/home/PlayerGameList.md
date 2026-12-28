@@ -53,7 +53,7 @@ dangling rule.
 
 ## Used by
 
-- [`app/index.tsx`](../../../app/index.md)
+- [`PlayerScoreSummary.tsx`](PlayerScoreSummary.md)
 
 ## Related
 

@@ -147,12 +147,8 @@ const translations = {
     },
   },
   home: {
-    drawings: {
-      heading: "Auslosungsergebnisse",
-      table: "Tisch {{table}}",
-      photos_one: "{{count}} Foto",
-      photos_other: "{{count}} Fotos",
-    },
+    nextGame: "Nächstes Spiel",
+    tableTitle: "Tisch {{table}}",
     welcome: "Willkommen",
     welcomeDescription:
       "Logge dich mit der PIN ein, die auf der Leinwand angezeigt wird.\nWähle danach dein Team und deine Spielernummer.",
@@ -161,18 +157,14 @@ const translations = {
     faqLink: "Fragen? FAQ ansehen",
     now: "Jetzt",
     upNext: "Danach",
-    goToGame: "Zum Spiel",
     duration: "{{minutes}} min",
     noSchedule: "Kein aktiver Zeitplaneintrag",
     eventNotActive: "Die Veranstaltung läuft derzeit nicht.",
     greeting: "Hallo, {{name}}",
     openMenu: "Menü",
-    nowPlaying: "Läuft gerade",
     live: "Live",
     overtime: "Nachspielzeit",
     paused: "Pausiert",
-    tableAndRound: "Tisch {{table}} · Runde {{round}}",
-    roundOnly: "Runde {{round}} · Tisch folgt",
     leftInRound: "in dieser Runde übrig",
     overRoundTime: "über der geplanten Rundenzeit",
     openMatch: "Partie öffnen",
@@ -280,6 +272,7 @@ const translations = {
     },
   },
   game: {
+    drawings: { photos_one: "{{count}} Foto", photos_other: "{{count}} Fotos" },
     title: "Spielübersicht",
     state: {
       live: "Läuft",

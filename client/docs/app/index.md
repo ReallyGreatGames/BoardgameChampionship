@@ -10,22 +10,25 @@
 
 Logged-out users see [`WelcomeScreen`](../lib/components/onboarding/WelcomeScreen.md);
 logged-in users see the participant start page: the branded
-[`ParticipantHero`](../lib/components/home/ParticipantHero.md), the match
-running right now ([`NowPlayingCard`](../lib/components/home/NowPlayingCard.md)),
-and their own tournament score so far
-([`PlayerScoreSummary`](../lib/components/home/PlayerScoreSummary.md) +
-[`PlayerGameList`](../lib/components/home/PlayerGameList.md)). When the
-active schedule item isn't a game — a break, a briefing — or nothing is
-running at all, the older schedule widgets
-([`ActiveScheduleCard`](../lib/components/schedule/ActiveScheduleCard.md),
-[`UpcomingList`](../lib/components/schedule/UpcomingList.md)) stand in for
-the match card.
+[`ParticipantHero`](../lib/components/home/ParticipantHero.md), the message of
+the day, and then exactly one main card, so players see at once where they have
+to be.
+
+| State | Main card | Around it |
+|---|---|---|
+| A game is running | [`NowPlayingCard`](../lib/components/home/NowPlayingCard.md) | The next game as a quiet [`NextGameCard`](../lib/components/home/NextGameCard.md) below |
+| Break, or before the first game | `NextGameCard` with `isMain` | A running break as [`ScheduleNote`](../lib/components/home/ScheduleNote.md) above |
+| No game left | none | The next remaining item as `ScheduleNote` |
+
+[`PlayerScoreSummary`](../lib/components/home/PlayerScoreSummary.md) follows as
+one line; its list of games is open by default only when no game is left.
+Drawing results are part of the game cards.
 
 ## Exports
 
 | Export | Signature | Purpose |
 | --- | --- | --- |
-| `Index` (default) | `(): JSX.Element` | Screen component for `/`. Logged-out: renders `WelcomeScreen`. Logged-in: renders the hero plus the message banner, now-playing, up-next, and results sections described above. Also fires the deterministic post-auth redirect. |
+| `Index` (default) | `(): JSX.Element` | Screen component for `/`. Logged-out: renders `WelcomeScreen`. Logged-in: renders the hero plus the message banner, game cards, and results described above. Also fires the deterministic post-auth redirect. |
 
 ### Internal: `openMenu(): void`
 
@@ -55,22 +58,15 @@ Everything the participant sections render comes from a single
 the active item, the current match with its opponents, and the per-game
 entries with placements and points.
 
-`upcomingItems` (`useMemo`, deps `[collection]`) is the one piece of state
-still derived here: it sorts the raw schedule collection by `sortIndex`,
-takes up to 3 items after the currently-active one (or from the start if
-nothing's active), and filters out already-finished ones. It's only
-rendered when there is no current match — mid-round, the results list
-already shows what's coming, and the round countdown is what matters.
+`upcomingItems` (`useMemo`, deps `[collection]`) holds the unfinished schedule
+items after the active one, or all unfinished ones if nothing is active.
+`nextGame` is the entry of the first of them that is a game, so breaks in
+between don't hide the next table.
 
 ### Message of the day
 
 [`MessageBanner`](../lib/components/home/MessageBanner.md) is the first item
 in the scroll content, above whatever is playing.
-
-### Drawing results
-
-[`DrawingResults`](../lib/components/home/DrawingResults.md) follows directly
-below, also for games that haven't started yet.
 
 ## Related
 

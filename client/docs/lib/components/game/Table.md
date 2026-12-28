@@ -29,15 +29,15 @@ or bare id string) **and** the current player
 widget, not a general table browser.
 
 The card shows the table number chip by default because the schedule
-consumers show it nowhere else; `NowPlayingCard` already prints the table
-in its own header, so it passes `showTableNumber={false}` to avoid saying
+consumers show it nowhere else; the home page's cards already print the table
+in their own header, so they pass `showTableNumber={false}` to avoid saying
 it twice.
 
 ## Used by
 
 - [`lib/components/schedule/ScheduleRow.tsx`](../schedule/ScheduleRow.md) — inside an expanded schedule entry
 - [`lib/components/schedule/RunningNowCard.tsx`](../schedule/RunningNowCard.md) — inside the running item's card
-- [`lib/components/home/NowPlayingCard.tsx`](../home/NowPlayingCard.md) — under the home card's table line, with `showTableNumber={false}`
+- [`lib/components/home/NowPlayingCard.tsx`](../home/NowPlayingCard.md), [`NextGameCard.tsx`](../home/NextGameCard.md) — with `showTableNumber={false}`
 
 ## Related
 

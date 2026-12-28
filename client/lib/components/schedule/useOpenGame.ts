@@ -5,18 +5,13 @@ import { goTo } from "@/lib/utils/navigation";
 
 const SCHEDULE_ROUTE = "/(pages)/(user)/schedule";
 
-/**
- * Opens a game from the schedule. Players with a team/character go straight to
- * the game screen (with the schedule recorded as the origin, so its back button
- * returns here); everyone else is sent through character selection first.
- */
-export function useOpenGame(): (gameId: string) => void {
+export function useOpenGame(origin = SCHEDULE_ROUTE): (gameId: string) => void {
   const { player } = usePlayer();
 
   return useCallback(
     (gameId: string) => {
       if (player?.team && player?.$id) {
-        goTo(SCHEDULE_ROUTE, `/game?gameId=${gameId}&from=${SCHEDULE_ROUTE}`);
+        goTo(origin, `/game?gameId=${gameId}&from=${origin}`);
         return;
       }
       router.push({
@@ -24,6 +19,6 @@ export function useOpenGame(): (gameId: string) => void {
         params: { gameId },
       });
     },
-    [player],
+    [player, origin],
   );
 }

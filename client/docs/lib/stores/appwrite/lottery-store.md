@@ -28,6 +28,7 @@ the bucket's own realtime events rather than a database collection's.
 
 ## Used by
 
+- [`lib/components/game/DrawingResults.tsx`](../../components/game/DrawingResults.md)
 - [`lib/hooks/useLotteryActions.ts`](../../hooks/useLotteryActions.md)
 - [`lib/bootstrap/RealTimeStoreProvider.tsx`](../../bootstrap/RealTimeStoreProvider.md)
 - Screens: [`game.tsx`](../../../app/(pages)/(user)/game.md), [`lottery.tsx`](../../../app/(pages)/(user)/lottery.md)

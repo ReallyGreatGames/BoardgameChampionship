@@ -25,6 +25,7 @@ flags), and a table-bell bar pinned to the bottom of the screen.
 | Header | [`GameHeader`](../../../lib/components/game/GameHeader.md) | Full-bleed, opens the drawer via its hamburger button |
 | Fixed row below header | [`BackButton`](../../../lib/components/ui/BackButton.md) + [`Badge`](../../../lib/components/ui/Badge.md) | Stays in place while the body scrolls; the badge shows the game's state (running / scheduled / finished) |
 | Scroll body | [`GameSeatingList`](../../../lib/components/game/GameSeatingList.md) or [`PlayerSelectionCard`](../../../lib/components/ui/PlayerSelectionCard.md) | The selection card replaces the seating list while the player has no table for this game. The seating list gets `tableNumber`, so it shows the prominent table chip |
+| Scroll body | [`DrawingResults`](../../../lib/components/game/DrawingResults.md) | What was drawn for the player's table; absent until there is a result |
 | Scroll body | [`GameActionRow`](../../../lib/components/game/GameActionRow.md) | The four action tiles |
 | Fixed footer | [`TableBellBar`](../../../lib/components/game/TableBellBar.md) | Outside the `ScrollView`, so the bell stays reachable |
 
@@ -162,6 +163,6 @@ table yet contributes `0` from that half.
 
 ## Related
 
-- [`lib/components/game/`](../../../lib/components/game/README.md) — the four components this screen is assembled from
+- [`lib/components/game/`](../../../lib/components/game/README.md) — the components this screen is assembled from
 - [`lib/hooks/usePlayerTable.ts`](../../../lib/hooks/usePlayerTable.md), [`useGameScheduleInfo.ts`](../../../lib/hooks/useGameScheduleInfo.md), [`useTableBellActions.ts`](../../../lib/hooks/useTableBellActions.md)
 - [`lib/stores/appwrite/timer-store.ts`](../../../lib/stores/appwrite/timer-store.md), [`options-lottery-store.ts`](../../../lib/stores/appwrite/options-lottery-store.md)

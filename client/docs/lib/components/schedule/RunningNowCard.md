@@ -12,8 +12,8 @@ clock time — items are admin-paced, not scheduled to a time of day — only
 how long the item is planned to take and (via the progress bar) how much of
 that is left, or a "Paused" state in place of both while paused.
 
-Not to be confused with [`ActiveScheduleCard`](ActiveScheduleCard.md),
-which is the much smaller home-screen widget for the same item.
+Not to be confused with [`NowPlayingCard`](../home/NowPlayingCard.md), the
+player's card on the home page for the same item.
 
 ## Exports
 

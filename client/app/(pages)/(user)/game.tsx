@@ -3,6 +3,7 @@ import { useAuth } from "@/lib/auth";
 import { BackButton } from "@/lib/components/ui/BackButton";
 import { Badge } from "@/lib/components/ui/Badge";
 import { GameActionRow, type GameAction } from "@/lib/components/game/GameActionRow";
+import { DrawingResults } from "@/lib/components/game/DrawingResults";
 import { GameHeader } from "@/lib/components/game/GameHeader";
 import { GameSeatingList } from "@/lib/components/game/GameSeatingList";
 import { PlayerColorSetupModal } from "@/lib/components/onboarding/PlayerColorSetupModal";
@@ -333,6 +334,8 @@ export default function GamePage() {
         ) : (
           <PlayerSelectionCard from="game" forceAllow gameId={gameId} />
         )}
+
+        <DrawingResults gameId={gameId} />
 
         <GameActionRow actions={actions} />
       </ScrollView>

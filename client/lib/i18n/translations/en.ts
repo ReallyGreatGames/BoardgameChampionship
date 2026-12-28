@@ -146,12 +146,8 @@ const translations = {
     },
   },
   home: {
-    drawings: {
-      heading: "Drawing results",
-      table: "Table {{table}}",
-      photos_one: "{{count}} photo",
-      photos_other: "{{count}} photos",
-    },
+    nextGame: "Next game",
+    tableTitle: "Table {{table}}",
     welcome: "Welcome",
     welcomeDescription:
       "Log in with the PIN shown on the projector.\nThen choose your team and player number.",
@@ -160,18 +156,14 @@ const translations = {
     faqLink: "Have questions? View FAQ",
     now: "Now",
     upNext: "Up Next",
-    goToGame: "Go to Game",
     duration: "{{minutes}} min",
     noSchedule: "No active schedule item",
     eventNotActive: "The event is not currently running.",
     greeting: "Hello, {{name}}",
     openMenu: "Menu",
-    nowPlaying: "Now playing",
     live: "Live",
     overtime: "Overtime",
     paused: "Paused",
-    tableAndRound: "Table {{table}} · Round {{round}}",
-    roundOnly: "Round {{round}} · table to be announced",
     leftInRound: "left in this round",
     overRoundTime: "over the planned round time",
     openMatch: "Open match",
@@ -279,6 +271,7 @@ const translations = {
     },
   },
   game: {
+    drawings: { photos_one: "{{count}} photo", photos_other: "{{count}} photos" },
     title: "Game Overview",
     state: {
       live: "Running",

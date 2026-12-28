@@ -4,31 +4,26 @@
 
 ## Purpose
 
-Which drawing results matter to a player right now.
+What was drawn for a player in one game.
 
 ## Exports
 
-### `listPlayerDrawings(input): PlayerDrawings[]`
+### `resolvePlayerDrawings(input): PlayerDrawings | null`
 
-Takes `{ schedules, tables, optionsRows, photos, playerId }` and returns one
-entry per game that is running or still to come and has something to show, in
-schedule order. Only the first two are returned, so drawings held in advance
-for the whole day don't push the running match off the home page. Finished
-games are left out. Options drawings count once the
-player's own table has a result; photos count even without a table.
+Takes `{ gameId, playerId, tables, optionsRows, photos }`, where the last three
+are the raw store collections. Returns the drawn options for the player's own
+table plus the game's photos, or `null` when there is neither. Photos are
+returned even while the player has no table.
 
 `PlayerDrawings` properties:
 
 | Property | Type | Meaning |
 |---|---|---|
-| `gameId` | `string` | The game |
-| `title` | `string` | Its schedule title, not localized yet |
-| `tableNumber` | `number \| null` | The player's table |
 | `results` | `{ id: string; name: string; options: LotteryOption[] }[]` | Per options drawing, the options drawn for that table; options deleted since are skipped |
-| `photoIds` | `string[]` | File ids of the photos, newest first |
+| `photoIds` | `string[]` | File ids of the game's drawing photos, newest first |
 
 Covered by `npm run test:player-drawings`.
 
 ## Used by
 
-- [`lib/components/home/DrawingResults.tsx`](../components/home/DrawingResults.md)
+- [`lib/components/game/DrawingResults.tsx`](../components/game/DrawingResults.md)

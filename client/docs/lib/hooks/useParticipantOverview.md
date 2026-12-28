@@ -57,7 +57,7 @@ start page ([`app/index.tsx`](../../app/index.md)).
 
 | Property | Type | Meaning |
 |---|---|---|
-| `activeItem` | `Schedule \| null` | The schedule item flagged `isActive`, whether or not it's a game (so the caller can fall back to [`ActiveScheduleCard`](../components/schedule/ActiveScheduleCard.md) for breaks/briefings) |
+| `activeItem` | `Schedule \| null` | The schedule item flagged `isActive`, whether or not it's a game (so the caller can show breaks and briefings too) |
 | `currentMatch` | `ParticipantMatch \| null` | Non-`null` only when the active item is a game item, i.e. when there is a match to show |
 | `entries` | `ParticipantGameEntry[]` | Every game item of the schedule, in schedule order — the player's whole tournament, past and future |
 | `totalPoints` | `number` | Sum of every non-`null` `points` in `entries` |

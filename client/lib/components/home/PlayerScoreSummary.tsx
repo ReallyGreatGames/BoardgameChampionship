@@ -1,7 +1,9 @@
-import { useMemo } from "react";
+import { Ionicons } from "@expo/vector-icons";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, Text, View } from "react-native";
+import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/lib/bootstrap/ThemeProvider";
+import { PlayerGameList } from "@/lib/components/home/PlayerGameList";
 import { ParticipantGameEntry } from "@/lib/hooks/useParticipantOverview";
 import { inset, space } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
@@ -13,6 +15,7 @@ interface Props {
   totalPoints: number;
   playedCount: number;
   totalCount: number;
+  openByDefault: boolean;
 }
 
 export function PlayerScoreSummary({
@@ -20,37 +23,39 @@ export function PlayerScoreSummary({
   totalPoints,
   playedCount,
   totalCount,
+  openByDefault,
 }: Props) {
   const { colors } = useTheme();
   const { t } = useTranslation(["home"]);
-
   const styles = useMemo(() => makeStyles(colors), [colors]);
-
-  const segmentColor = (entry: ParticipantGameEntry) => {
-    if (entry.state === "playing") {
-      return colors.accent;
-    }
-    return entry.state === "played" ? colors.primary : colors.divider;
-  };
+  const [toggled, setToggled] = useState<boolean | null>(null);
+  const isOpen = toggled ?? openByDefault;
 
   return (
     <View style={styles.card}>
-      <View style={styles.headline}>
-        <Text style={styles.points}>{formatPoints(totalPoints)}</Text>
-        <Text style={styles.pointsLabel}>{t("points")}</Text>
-        <Text style={styles.progressLabel}>
-          {t("afterGames", { played: playedCount, total: totalCount })}
-        </Text>
-      </View>
-
-      <View style={styles.track}>
-        {entries.map((entry) => (
-          <View
-            key={entry.scheduleId}
-            style={[styles.segment, { backgroundColor: segmentColor(entry) }]}
-          />
-        ))}
-      </View>
+      <Pressable
+        accessibilityRole="button"
+        aria-expanded={isOpen}
+        onPress={() => setToggled(!isOpen)}
+        style={({ pressed }) => [styles.headline, pressed && styles.pressed]}
+      >
+        <View style={styles.text}>
+          <Text style={styles.label}>{t("myResults")}</Text>
+          <Text style={styles.points}>
+            {formatPoints(totalPoints)} {t("points")}
+            <Text style={styles.label}>
+              {" "}
+              {t("afterGames", { played: playedCount, total: totalCount })}
+            </Text>
+          </Text>
+        </View>
+        <Ionicons
+          name={isOpen ? "chevron-up" : "chevron-down"}
+          size={18}
+          color={colors.textSecondary}
+        />
+      </Pressable>
+      {isOpen && <PlayerGameList entries={entries} />}
     </View>
   );
 }
@@ -58,42 +63,16 @@ export function PlayerScoreSummary({
 function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
     card: {
-      backgroundColor: colors.surface,
       borderWidth: 1,
       borderColor: colors.border,
       borderRadius: ui.cardRadius,
-      paddingVertical: space[3],
-      paddingHorizontal: inset.card,
+      padding: inset.card,
       gap: space[2],
     },
-    headline: {
-      flexDirection: "row",
-      alignItems: "baseline",
-      gap: space[2],
-    },
-    points: {
-      ...type.bigNumber,
-      color: colors.text,
-    },
-    pointsLabel: {
-      ...type.h2,
-      color: colors.text,
-    },
-    progressLabel: {
-      ...type.bodySmall,
-      color: colors.textMuted,
-      flex: 1,
-      minWidth: 0,
-      textAlign: "right",
-    },
-    track: {
-      flexDirection: "row",
-      gap: space[1],
-    },
-    segment: {
-      flex: 1,
-      height: 8,
-      borderRadius: 4,
-    },
+    pressed: { opacity: 0.7 },
+    headline: { flexDirection: "row", alignItems: "center", gap: space[3] },
+    text: { flex: 1, minWidth: 0 },
+    label: { ...type.bodySmall, color: colors.textSecondary },
+    points: { ...type.h3, color: colors.text },
   });
 }

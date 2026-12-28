@@ -24,6 +24,7 @@ handling in [`real-time-store.ts`](../real-time-store.md).
 
 ## Used by
 
+- [`lib/components/game/DrawingResults.tsx`](../../components/game/DrawingResults.md)
 - [`lib/components/game/Table.tsx`](../../components/game/Table.md)
 - [`lib/components/admin/RankingsTab.tsx`](../../components/admin/RankingsTab.md)
 - [`lib/components/results/ResultsAdminTab.tsx`](../../components/results/ResultsAdminTab.md), [`PlayerResultsSheet.tsx`](../../components/results/PlayerResultsSheet.md)
