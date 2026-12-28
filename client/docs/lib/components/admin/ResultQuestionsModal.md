@@ -29,4 +29,4 @@ requires a label in at least one language and options that fit the type.
 
 ## Used by
 
-- [`lib/components/statistics/QuestionStatistics.tsx`](../statistics/QuestionStatistics.md)
+- [`GameSettings.tsx`](GameSettings.md)

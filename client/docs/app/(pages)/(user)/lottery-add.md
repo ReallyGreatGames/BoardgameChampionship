@@ -10,10 +10,9 @@
 
 Admin-only type picker reached from the "+" button on
 [`lottery.tsx`](lottery.md): choose "Photos" or "Options" for what kind of
-lottery to add. (The schedule item modal's "lotteries" action used to open
-this screen directly; it now opens the lottery list instead, so admins see
-what already exists before adding — see
-[`Schedule.tsx`](../../../lib/components/schedule/Schedule.md).)
+lottery to add. (An admin's
+[`GameSettings`](../../../lib/components/admin/GameSettings.md) page skips this
+picker and offers both kinds directly.)
 
 ## Exports
 

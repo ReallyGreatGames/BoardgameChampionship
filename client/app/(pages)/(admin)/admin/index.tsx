@@ -1,4 +1,5 @@
 import { FeatureFlags } from "@/lib/components/admin/FeatureFlags";
+import { GamesTab } from "@/lib/components/admin/GamesTab";
 import {
   ImportActivityProvider,
   useImportActivity,
@@ -9,20 +10,23 @@ import { RankingsTab } from "@/lib/components/admin/RankingsTab";
 import { StatisticsTab } from "@/lib/components/admin/StatisticsTab";
 import { ResultsAdminTab } from "@/lib/components/results/ResultsAdminTab";
 import { ScheduleList } from "@/lib/components/schedule/Schedule";
-import { useMemo, useState } from "react";
+import { goBackTo } from "@/lib/utils/navigation";
+import { router, useLocalSearchParams } from "expo-router";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "../../../../lib/bootstrap/ThemeProvider";
 import { TournamentSettings } from "@/lib/components/admin/TournamentSettings";
 import { inset, space } from "../../../../lib/theme/spacing";
 
-type Tab = "results" | "rankings" | "statistics" | "schedule" | "message" | "tournamentSettings" | "import";
+type Tab = "results" | "rankings" | "statistics" | "schedule" | "games" | "message" | "tournamentSettings" | "import";
 
 const TABS: { key: Tab }[] = [
   { key: "results" },
   { key: "rankings" },
   { key: "statistics" },
   { key: "schedule" },
+  { key: "games" },
   { key: "message" },
   { key: "tournamentSettings" },
   { key: "import" },
@@ -40,8 +44,31 @@ function AdminDashboardContent() {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { t } = useTranslation(["adminDashboard", "components"]);
-  const [activeTab, setActiveTab] = useState<Tab>("results");
+  const { tab, gameId, from } = useLocalSearchParams<{
+    tab?: string;
+    gameId?: string;
+    from?: string;
+  }>();
+  const activeTab = TABS.find((entry) => entry.key === tab)?.key ?? "results";
   const { busy } = useImportActivity();
+
+  const showTab = (key: Tab) =>
+    router.setParams({ tab: key, gameId: undefined, from: undefined });
+
+  const openGameSettings = (id: string, origin?: Tab) =>
+    router.setParams({ tab: "games", gameId: id, from: origin });
+
+  const leaveGameSettings = () => {
+    if (from?.startsWith("/")) {
+      goBackTo(from);
+      return;
+    }
+    router.setParams({
+      tab: from ?? "games",
+      gameId: from === "statistics" ? gameId : undefined,
+      from: undefined,
+    });
+  };
 
   return (
     <View style={styles.container}>
@@ -62,7 +89,7 @@ function AdminDashboardContent() {
                   activeTab === tab.key && styles.tabActive,
                   disabled && styles.tabDisabled,
                 ]}
-                onPress={() => setActiveTab(tab.key)}
+                onPress={() => showTab(tab.key)}
                 disabled={disabled}
               >
                 <Text
@@ -82,8 +109,23 @@ function AdminDashboardContent() {
       <View style={styles.content}>
         {activeTab === "results" && <ResultsAdminTab />}
         {activeTab === "rankings" && <RankingsTab />}
-        {activeTab === "statistics" && <StatisticsTab />}
-        {activeTab === "schedule" && <ScheduleList />}
+        {activeTab === "statistics" && (
+          <StatisticsTab
+            initialGameId={gameId}
+            onEditQuestions={(id) => openGameSettings(id, "statistics")}
+          />
+        )}
+        {activeTab === "schedule" && (
+          <ScheduleList onGameSettings={(id) => openGameSettings(id, "schedule")} />
+        )}
+        {activeTab === "games" && (
+          <GamesTab
+            gameId={gameId}
+            from={from}
+            onSelect={(id) => openGameSettings(id)}
+            onBack={leaveGameSettings}
+          />
+        )}
         {activeTab === "message" && <MessageTab />}
         {activeTab === "tournamentSettings" && (
           <ScrollView

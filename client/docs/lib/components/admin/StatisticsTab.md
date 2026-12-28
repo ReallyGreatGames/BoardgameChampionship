@@ -13,7 +13,7 @@ game picker.
 
 | Export | Signature | Purpose |
 |---|---|---|
-| `StatisticsTab` | `(): JSX.Element` | No props. Reads schedules/results/tables directly and renders the game picker, per-seat stat cards, and team-performance table for the selected game. |
+| `StatisticsTab` | `({ initialGameId?: string, onEditQuestions: (gameId: string) => void }): JSX.Element` | `initialGameId` preselects a game (used when returning from its settings); `onEditQuestions` opens the settings of the selected game. Reads schedules/results/tables directly and renders the game picker, per-seat stat cards, and team-performance table for the selected game. |
 
 ### Key derived values
 
@@ -48,8 +48,8 @@ becomes active).
 ### Additional statistics
 
 [`QuestionStatistics`](../statistics/QuestionStatistics.md) follows below for
-the selected game, also while it has no results yet. It is keyed by game id so
-an open question editor never carries over to another game.
+the selected game, also while it has no results yet. The questions themselves
+are edited in [`GameSettings`](GameSettings.md).
 
 ## Used by
 

@@ -15,7 +15,7 @@ the three visual pieces live in
 
 | Export | Signature | Purpose |
 |---|---|---|
-| `ScheduleList` (component) | `ScheduleList(): JSX` | No props — reads the schedule/result/table stores itself. Renders the grouped list, the two modals (item edit, timer settings), and (for admins) the "add item" button. The component actually mounted by screens. |
+| `ScheduleList` (component) | `ScheduleList({ onGameSettings?: (gameId: string) => void }): JSX` | `onGameSettings` opens a game's settings; without it they open through `goTo` with the schedule as origin. Reads the schedule/result/table stores itself. Renders the grouped list, the item modal, and (for admins) the "add item" button. The component actually mounted by screens. |
 
 ## Layout
 
@@ -163,26 +163,13 @@ done group. It runs behind the same `confirmActiveChange` prompts as a
 normal activation, which is where the already-signed-results warning
 lives.
 
-### Modals
+### Game settings
 
-Renders both [`ScheduleItemModal`](ScheduleItemModal.md) (add/edit an
-item) and [`TimerSettingsModal`](TimerSettingsModal.md) (opened via the
-item modal's "timer" action) as children, wiring their save callbacks back
-into this component's own store calls. `onRules` opens
-`/rules?gameId=...` through `goTo` with the schedule recorded as the origin
-(so the rules screen's back button returns to the schedule rather than a
-game hub the admin never opened) and closes the modal; `onLotteries` opens
-`/(pages)/(user)/lottery?gameId=...&from=/(pages)/(user)/schedule` the same
-way and closes the modal. It targets the game's lottery *list*, not
-[`lottery-add`](../../../app/(pages)/(user)/lottery-add.md): the list shows
-the photos and options lotteries (drafts included, for admins) that already
-exist, and its "+" button leads on to `lottery-add` — opening the type
-picker directly hid lotteries the admin had already created.
-`ScheduleList` is also embedded in the admin dashboard's schedule tab
-(`app/(pages)/(admin)/admin/index.tsx`), but this hardcoded `from` value
-always points at the standalone `/schedule` route regardless of which
-embedding the admin actually came from — a pre-existing simplification
-also present in [`useOpenGame`](useOpenGame.md).
+Everything per game lives in
+[`GameSettings`](../admin/GameSettings.md); the item modal only links there.
+The admin dashboard passes `onGameSettings` to switch tabs in place, so "back"
+returns to its schedule tab. The standalone schedule screen passes nothing and
+navigates to [`gameSettingsHref`](../../utils/scheduled-games.md).
 
 ## Used by
 

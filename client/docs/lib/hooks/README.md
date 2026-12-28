@@ -12,6 +12,7 @@ biggest single piece of client-side state: the timer.
 |---|---|
 | [useDurationRoundFields.md](useDurationRoundFields.md) | Shared form state/validation for duration + round-time + direction fields |
 | [useGameScheduleInfo.md](useGameScheduleInfo.md) | Title, round number and active/finished state of one game, from the schedule |
+| [useGameSetup.md](useGameSetup.md) | What is already set up for one game |
 | [useLotteryActions.md](useLotteryActions.md) | Take/pick/upload/delete lottery photos |
 | [useMessageOfTheDay.md](useMessageOfTheDay.md) | The message of the day visible right now |
 | [useOptionsLotteryActions.md](useOptionsLotteryActions.md) | Create/edit/pull/delete actions for options lotteries |

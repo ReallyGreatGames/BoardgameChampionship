@@ -16,7 +16,12 @@ import { type } from "@/lib/theme/typography";
 import { computeSeatStats, computeTeamSeatPerformance } from "@/lib/utils/statistics";
 import { localizeText } from "@/lib/i18n/content";
 
-export function StatisticsTab() {
+type Props = {
+  initialGameId?: string;
+  onEditQuestions: (gameId: string) => void;
+};
+
+export function StatisticsTab({ initialGameId, onEditQuestions }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { t, i18n } = useTranslation(["statistics"]);
@@ -25,7 +30,7 @@ export function StatisticsTab() {
   const { collection: results } = useResultStore();
   const tables = useTableStore((s) => s.collection);
 
-  const [selectedGameId, setSelectedGameId] = useState<string | null>(null);
+  const [selectedGameId, setSelectedGameId] = useState<string | null>(initialGameId ?? null);
 
   const gameSchedules = useMemo(
     () => [...schedules].filter((s) => !!s.gameId).sort((a, b) => a.sortIndex - b.sortIndex),
@@ -129,7 +134,8 @@ export function StatisticsTab() {
             key={selected.gameId}
             gameId={selected.gameId}
             gameName={selected.gameName}
-          />
+          onEdit={() => onEditQuestions(selected.gameId)}
+        />
         </>
       )}
     </ScrollView>

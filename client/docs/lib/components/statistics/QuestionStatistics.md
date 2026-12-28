@@ -5,7 +5,7 @@
 ## Purpose
 
 Statistics-tab section for a game's additional questions: a summary per
-question, the button to edit the questions, and the CSV/JSON download.
+question, the link to the game's settings where questions are edited, and the CSV/JSON download.
 
 ## Exports
 
@@ -14,12 +14,13 @@ question, the button to edit the questions, and the CSV/JSON download.
 | Prop | Type | Meaning |
 |---|---|---|
 | `gameId` | `string` | Game to show |
-| `gameName` | `string` | Used for the editor title and the file name |
+| `gameName` | `string` | Used for the file name |
+| `onEdit` | `() => void` | Opens the game's settings |
 
 ## How it works
 
 Rendered outside [`StatisticsTab`](../admin/StatisticsTab.md)'s "no results"
-gate, because questions are set up before the first result exists. The
+gate, so the link is there before the first result exists. The
 downloads work without questions too (places, scores and notes) and are
 disabled until a result has been submitted. The CSV starts with a UTF-8 byte
 order mark so Excel reads umlauts correctly.
@@ -31,4 +32,4 @@ order mark so Excel reads umlauts correctly.
 ## Related
 
 - [`result-question-stats.ts`](../../utils/result-question-stats.md), [`save-text-file.ts`](../../utils/save-text-file.md)
-- [`ResultQuestionsModal`](../admin/ResultQuestionsModal.md)
+- [`GameSettings`](../admin/GameSettings.md)

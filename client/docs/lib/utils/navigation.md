@@ -88,6 +88,7 @@ back-history entry anyway.
 
 ## Used by
 
+- [`lib/components/admin/GameSettings.tsx`](../components/admin/GameSettings.md), [`admin/index.tsx`](../../app/(pages)/(admin)/admin/index.md)
 - [`app/(pages)/(user)/game.tsx`](../../app/(pages)/(user)/game.md) — the hub; passes `selfHref` to rules, lottery, results and timer
 - [`app/(pages)/(user)/rules.tsx`](../../app/(pages)/(user)/rules.md)
 - [`app/(pages)/(user)/lottery.tsx`](../../app/(pages)/(user)/lottery.md)

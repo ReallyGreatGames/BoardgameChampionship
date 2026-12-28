@@ -20,5 +20,6 @@ mirroring the raw/derived split [`lottery.ts`](lottery.md) uses for photos.
 
 ## Used by
 
+- [`lib/hooks/useGameSetup.ts`](../hooks/useGameSetup.md)
 - [`app/(pages)/(user)/lottery.tsx`](../../app/(pages)/(user)/lottery.md), [`game.tsx`](../../app/(pages)/(user)/game.md), [`lottery-options-edit.tsx`](../../app/(pages)/(user)/lottery-options-edit.md)
 - [`lib/hooks/useOptionsLotteryActions.ts`](../hooks/useOptionsLotteryActions.md)

@@ -11,13 +11,13 @@ import {
   Text,
   TextInput,
   TouchableOpacity,
-  View,
 } from "react-native";
 import { Models } from "react-native-appwrite";
 import { useTheme } from "@/lib/bootstrap/ThemeProvider";
 import { Schedule } from "@/lib/models/schedule";
 import { inset } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
+import { Button } from "@/lib/components/ui/Button";
 import { BottomSheet, makeSheetStyles } from "@/lib/components/ui/BottomSheet";
 import { FormField } from "@/lib/components/ui/FormField";
 import { ResizableTextInput } from "@/lib/components/ui/ResizableTextInput";
@@ -40,10 +40,8 @@ type Props = {
   item?: Schedule;
   nextSortIndex: number;
   onClose: () => void;
-  onTimer?: (gameId: string) => void;
   onSave: (data: ScheduleFormData) => Promise<void>;
-  onRules?: (gameId: string) => void;
-  onLotteries?: (gameId: string) => void;
+  onGameSettings?: (gameId: string) => void;
 };
 
 function isValidDuration(v: string): boolean {
@@ -123,13 +121,10 @@ export function ScheduleItemModal({
   nextSortIndex,
   onClose,
   onSave,
-  onRules,
-  onLotteries,
-  onTimer,
+  onGameSettings,
 }: Props) {
   const { colors } = useTheme();
   const sheetStyles = useMemo(() => makeSheetStyles(colors), [colors]);
-  const styles = useMemo(() => makeStyles(colors), [colors]);
   const { t } = useTranslation(["components"]);
 
   const [titleDe, setTitleDe] = useState("");
@@ -208,78 +203,14 @@ export function ScheduleItemModal({
       title={item ? t("schedule.form.editTitle") : t("schedule.form.addTitle")}
       footer={
         <>
-          <View style={styles.actionBtns}>
-            <TouchableOpacity
-              style={[
-                styles.actionBtn,
-                (!item?.gameId || !onTimer) && styles.actionBtnDisabled,
-              ]}
-              disabled={!item?.gameId || !onTimer}
-              onPress={() => item?.gameId && onTimer?.(item.gameId)}
-            >
-              <Ionicons
-                name="timer-outline"
-                size={16}
-                color={!item?.gameId || !onTimer ? colors.textMuted : colors.text}
-              />
-              <Text
-                style={[
-                  styles.actionBtnText,
-                  (!item?.gameId || !onTimer) && styles.actionBtnTextDisabled,
-                ]}
-              >
-                {t("schedule.form.actionTimer")}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.actionBtn,
-                (!item?.gameId || !onRules) && styles.actionBtnDisabled,
-              ]}
-              disabled={!item?.gameId || !onRules}
-              onPress={() => item?.gameId && onRules?.(item.gameId)}
-            >
-              <Ionicons
-                name="list-outline"
-                size={16}
-                color={
-                  !item?.gameId || !onRules ? colors.textMuted : colors.text
-                }
-              />
-              <Text
-                style={[
-                  styles.actionBtnText,
-                  (!item?.gameId || !onRules) && styles.actionBtnTextDisabled,
-                ]}
-              >
-                {t("schedule.form.actionRules")}
-              </Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[
-                styles.actionBtn,
-                (!item?.gameId || !onLotteries) && styles.actionBtnDisabled,
-              ]}
-              disabled={!item?.gameId || !onLotteries}
-              onPress={() => item?.gameId && onLotteries?.(item.gameId)}
-            >
-              <Ionicons
-                name="gift-outline"
-                size={16}
-                color={
-                  !item?.gameId || !onLotteries ? colors.textMuted : colors.text
-                }
-              />
-              <Text
-                style={[
-                  styles.actionBtnText,
-                  (!item?.gameId || !onLotteries) && styles.actionBtnTextDisabled,
-                ]}
-              >
-                {t("schedule.form.actionLotteries")}
-              </Text>
-            </TouchableOpacity>
-          </View>
+          {item?.gameId && onGameSettings && (
+            <Button
+              label={t("schedule.form.gameSettings")}
+              icon="settings-outline"
+              variant="secondary"
+              onPress={() => onGameSettings(item.gameId!)}
+            />
+          )}
           <Pressable
             style={[
               sheetStyles.saveBtn,
@@ -404,37 +335,4 @@ export function ScheduleItemModal({
       </FormField>
     </BottomSheet>
   );
-}
-
-function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
-  return StyleSheet.create({
-    actionBtns: {
-      flexDirection: "row",
-      gap: inset.tight,
-      marginBottom: inset.tight,
-    },
-    actionBtn: {
-      flex: 1,
-      flexDirection: "row",
-      alignItems: "center",
-      justifyContent: "center",
-      gap: 6,
-      paddingVertical: 10,
-      borderWidth: 1,
-      borderColor: colors.border,
-      borderRadius: 10,
-      backgroundColor: colors.accent,
-    },
-    actionBtnDisabled: {
-      opacity: 0.35,
-    },
-    actionBtnText: {
-      ...type.caption,
-      color: colors.text,
-      textAlign: "center",
-    },
-    actionBtnTextDisabled: {
-      color: colors.textMuted,
-    },
-  });
 }

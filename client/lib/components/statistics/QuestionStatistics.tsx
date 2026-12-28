@@ -1,8 +1,7 @@
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { Alert, StyleSheet, Text, View } from "react-native";
 import { useTheme } from "@/lib/bootstrap/ThemeProvider";
-import { ResultQuestionsModal } from "@/lib/components/admin/ResultQuestionsModal";
 import { Button } from "@/lib/components/ui/Button";
 import { localizeOptionText } from "@/lib/i18n/content";
 import type { ResultQuestion } from "@/lib/models/result-question";
@@ -24,9 +23,10 @@ const UTF8_BOM = "\uFEFF";
 type Props = {
   gameId: string;
   gameName: string;
+  onEdit: () => void;
 };
 
-export function QuestionStatistics({ gameId, gameName }: Props) {
+export function QuestionStatistics({ gameId, gameName, onEdit }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { t, i18n } = useTranslation(["resultQuestions"]);
@@ -35,7 +35,6 @@ export function QuestionStatistics({ gameId, gameName }: Props) {
   const rawQuestions = useTimerSettingsStore(
     (s) => s.collection.find((g) => g.$id === gameId)?.resultQuestions,
   );
-  const [editing, setEditing] = useState(false);
 
   const questions = useMemo(() => parseQuestions(rawQuestions), [rawQuestions]);
   const summaries = useMemo(
@@ -83,7 +82,7 @@ export function QuestionStatistics({ gameId, gameName }: Props) {
           label={t("configure")}
           icon="create-outline"
           variant="secondary"
-          onPress={() => setEditing(true)}
+          onPress={onEdit}
         />
         <Button
           label={t("downloadCsv")}
@@ -132,15 +131,6 @@ export function QuestionStatistics({ gameId, gameName }: Props) {
             ))}
         </View>
       ))}
-
-      {editing && (
-        <ResultQuestionsModal
-          gameId={gameId}
-          gameName={gameName}
-          questions={questions}
-          onClose={() => setEditing(false)}
-        />
-      )}
     </View>
   );
 }
