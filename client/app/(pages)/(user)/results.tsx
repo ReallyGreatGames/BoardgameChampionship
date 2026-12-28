@@ -90,11 +90,14 @@ export default function ResultsPage() {
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [signaturesReset, setSignaturesReset] = useState(false);
+  const [submitPromptRequest, setSubmitPromptRequest] = useState(0);
 
   const acknowledgedAtRef = useRef<string | null>(null);
   const ownSaveRef = useRef(false);
   const droppedSignatureIdsRef = useRef<string[]>([]);
   const editedRef = useRef(false);
+  const signingTableRef = useRef<string | null>(null);
+  const handledPromptRef = useRef(0);
 
   const scoreRefs = useRef<(PlayerResultRowHandle | null)[]>([null, null, null, null]);
   const noteRef = useRef<TextInput | null>(null);
@@ -133,6 +136,10 @@ export default function ResultsPage() {
 
       seedForm(findResult());
 
+      const returnedFromSigning =
+        signingTableRef.current === `${gameId}:${tableNumber}`;
+      signingTableRef.current = null;
+
       let focused = true;
       useResultStore
         .getState()
@@ -146,6 +153,14 @@ export default function ResultsPage() {
             seedForm(fresh);
           } else if (droppedSignatureIdsRef.current.length === 0) {
             setSignatureIds(padArray(fresh?.signatureIds ?? [], PLAYER_COUNT, ""));
+          }
+          if (
+            returnedFromSigning &&
+            !editedRef.current &&
+            fresh?.submitted === false &&
+            (fresh.signatureIds ?? []).filter(Boolean).length === PLAYER_COUNT
+          ) {
+            setSubmitPromptRequest((n) => n + 1);
           }
         });
 
@@ -300,15 +315,18 @@ export default function ResultsPage() {
     setSaving(true);
     try {
       const data = buildPayload(false);
-      if (existingResult) {
-        await resultStore.update({ $id: existingResult.$id, ...data });
-      } else {
-        await resultStore.add(data);
-      }
       ownSaveRef.current = true;
+      const stored = existingResult
+        ? await resultStore.update({ $id: existingResult.$id, ...data })
+        : (await resultStore.add(data)) !== null;
+      if (!stored) {
+        ownSaveRef.current = false;
+        return false;
+      }
       await purgeDroppedSignatures();
       return true;
     } catch {
+      ownSaveRef.current = false;
       return false;
     } finally {
       setSaving(false);
@@ -375,6 +393,14 @@ export default function ResultsPage() {
     resultStore,
   ]);
 
+  useEffect(() => {
+    if (handledPromptRef.current === submitPromptRequest) {
+      return;
+    }
+    handledPromptRef.current = submitPromptRequest;
+    handleSubmit();
+  }, [submitPromptRequest, handleSubmit]);
+
   const invalidateSignatures = useCallback(() => {
     if (!signatureIds.some(Boolean)) {
       return;
@@ -430,13 +456,16 @@ export default function ResultsPage() {
         const saved = await handleSave();
         if (!saved) return;
       }
+      if (signatureCount < PLAYER_COUNT) {
+        signingTableRef.current = `${gameId}:${tableNumber}`;
+      }
       const sigsParam = signatureIds.map((id) => id || NO_SIGNATURE).join(",");
       goTo(
         selfHref,
         `/(pages)/(user)/signature?gameId=${gameId}&place=${seat}&sigs=${sigsParam}`,
       );
     },
-    [canSave, handleSave, gameId, selfHref, signatureIds],
+    [canSave, handleSave, gameId, tableNumber, selfHref, signatureIds, signatureCount],
   );
 
   if (loading || !user) return null;

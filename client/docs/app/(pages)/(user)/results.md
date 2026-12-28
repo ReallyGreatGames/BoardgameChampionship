@@ -38,7 +38,7 @@ Returns a copy of `arr` padded with `fill` up to `length` (or truncated if longe
 
 ### `handleSave(): Promise<boolean>`
 
-`useCallback` keyed on `[canSave, saving, existingResult, placements, scores, note, confirm, t, buildPayload, purgeDroppedSignatures, resultStore]`. No-ops (returns `false`) if `!canSave || saving`. If editing an existing result whose local edits both differ from the DB (`valuesDiffer`) and were made against a stale version (`timestampDrifted`), shows a confirm-overwrite dialog first; declining discards local edits in favor of the DB's current values and returns `true` without writing. Otherwise writes via `resultStore.update`/`add`, marks `ownSaveRef.current = true` so the resulting realtime update doesn't re-trigger the conflict check against its own write, awaits `purgeDroppedSignatures` to delete the now-unreferenced signature files, and returns whether the save succeeded. It deliberately does **not** lower `signaturesReset` — see "Signature flow".
+`useCallback` keyed on `[canSave, saving, existingResult, placements, scores, note, confirm, t, buildPayload, purgeDroppedSignatures, resultStore]`. No-ops (returns `false`) if `!canSave || saving`. If editing an existing result whose local edits both differ from the DB (`valuesDiffer`) and were made against a stale version (`timestampDrifted`), shows a confirm-overwrite dialog first; declining discards local edits in favor of the DB's current values and returns `true` without writing. Otherwise marks `ownSaveRef.current = true` and writes via `resultStore.update`/`add` (a write that reports failure clears the mark and returns `false`), so the resulting realtime update doesn't re-trigger the conflict check against its own write, awaits `purgeDroppedSignatures` to delete the now-unreferenced signature files, and returns whether the save succeeded. It deliberately does **not** lower `signaturesReset` — see "Signature flow".
 
 ### `handleSubmit(): Promise<void>`
 
@@ -70,7 +70,7 @@ Returns a copy of `arr` padded with `fill` up to `length` (or truncated if longe
 
 ### `handleOpenSignature(seat: number): Promise<void>`
 
-`useCallback` keyed on `[canSave, handleSave, gameId, selfHref, signatureIds]`. Saves first if `canSave` (aborting navigation if the save fails), then pushes to `/(pages)/(user)/signature?gameId=...&place=${seat}&sigs=...` — guarantees the signature screen never signs against stale/unsaved placement or score edits. `place` is only the seat to open on; `sigs` carries this screen's own view of **all four** seats' signature ids (comma-separated, `NO_SIGNATURE` for an empty seat) so the tab bar on the signature screen doesn't have to consult the store, whose copy may not have caught up with the save that just cleared it — see [`signature.tsx`](signature.md).
+`useCallback` keyed on `[canSave, handleSave, gameId, tableNumber, selfHref, signatureIds, signatureCount]`. Saves first if `canSave` (aborting navigation if the save fails), records the table on `signingTableRef` while signatures are still missing (see "Submit prompt after the fourth signature"), then pushes to `/(pages)/(user)/signature?gameId=...&place=${seat}&sigs=...` — guarantees the signature screen never signs against stale/unsaved placement or score edits. `place` is only the seat to open on; `sigs` carries this screen's own view of **all four** seats' signature ids (comma-separated, `NO_SIGNATURE` for an empty seat) so the tab bar on the signature screen doesn't have to consult the store, whose copy may not have caught up with the save that just cleared it — see [`signature.tsx`](signature.md).
 
 ### `tiedPlaces: number[]`
 
@@ -160,7 +160,10 @@ overwrite discards local edits and adopts the DB's current values instead.
 `ownSaveRef` distinguishes "this device's own save echoing back through
 the realtime store" from a genuinely different device's write, so a
 successful local save doesn't immediately re-trigger this same conflict
-check against its own just-written data.
+check against its own just-written data. It is set *before* the write,
+because the realtime echo can arrive before the write's own response; set
+afterwards, the echo would look like another device's change and the next
+edit would raise a bogus overwrite dialog.
 
 ### Signature flow
 
@@ -191,6 +194,28 @@ which promptly restores the very signature ids the save just cleared. Worse,
 submit would write ids pointing at storage objects that no longer exist.
 Waiting for the echo means the re-sync can only ever run against a copy that
 already reflects the clear.
+
+### Submit prompt after the fourth signature
+
+`handleOpenSignature` stores `gameId:tableNumber` on `signingTableRef` when
+it opens the signature screen with at least one signature missing. The next
+focus consumes that marker, and once the refetch has resolved and the form
+is re-seeded, a result that now carries all four signatures and isn't
+submitted increments `submitPromptRequest`. An effect on that counter calls
+`handleSubmit`, i.e. exactly what tapping "Submit" does.
+
+- The marker is a ref, not a route param, because the screen stays mounted
+  and the player can also return with the system back gesture, which never
+  goes through `goBackTo`. It makes no difference whether they came back via
+  the signature screen's automatic return or by hand.
+- The counter is state, not a direct call from the `.then`, so `handleSubmit`
+  runs from a render that already contains the re-seeded signatures instead
+  of a stale closure. `handledPromptRef` remembers the last counter value
+  acted on, because the effect also re-runs whenever `handleSubmit` changes
+  identity.
+- The marker is consumed once and isn't set when all four signatures were
+  already there, so cancelling the dialog doesn't make it reappear on every
+  visit.
 
 ### Deleting the signature files a reset drops
 
