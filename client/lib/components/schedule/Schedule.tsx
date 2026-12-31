@@ -26,14 +26,20 @@ import {
   ScheduleFormData,
   ScheduleItemModal,
 } from "@/lib/components/schedule/ScheduleItemModal";
-import { TimerSettingsModal } from "@/lib/components/schedule/TimerSettingsModal";
 import { goTo } from "@/lib/utils/navigation";
+import { gameSettingsHref } from "@/lib/utils/scheduled-games";
+
+const SCHEDULE_ROUTE = "/(pages)/(user)/schedule";
+
+type Props = {
+  onGameSettings?: (gameId: string) => void;
+};
 
 function initialActiveResumedAt(item: Schedule): string | null {
   return item.gameId ? null : new Date().toISOString();
 }
 
-export function ScheduleList() {
+export function ScheduleList({ onGameSettings }: Props) {
   const { colors } = useTheme();
   const styles = useMemo(() => makeStyles(colors), [colors]);
   const { t } = useTranslation(["components"]);
@@ -47,8 +53,6 @@ export function ScheduleList() {
   const [editingItem, setEditingItem] = useState<Schedule | undefined>(
     undefined,
   );
-  const [timerModalVisible, setTimerModalVisible] = useState(false);
-  const [timerGameId, setTimerGameId] = useState<string | null>(null);
   const [doneOpen, setDoneOpen] = useState(true);
   const sortedScheduleItems = useMemo(
     () => [...collection].sort((a, b) => a.sortIndex - b.sortIndex),
@@ -348,33 +352,12 @@ export function ScheduleList() {
         nextSortIndex={nextSortIndex}
         onClose={() => setModalVisible(false)}
         onSave={handleModalSave}
-        onRules={(gameId) => {
-          goTo(
-            "/(pages)/(user)/schedule",
-            `/rules?gameId=${gameId}&from=/(pages)/(user)/schedule`,
-          );
+        onGameSettings={(gameId) => {
           setModalVisible(false);
-        }}
-        onLotteries={(gameId) => {
-          goTo(
-            "/(pages)/(user)/schedule",
-            `/(pages)/(user)/lottery?gameId=${gameId}&from=/(pages)/(user)/schedule`,
-          );
-          setModalVisible(false);
-        }}
-        onTimer={(gameId) => {
-          setTimerGameId(gameId ?? null);
-          setTimerModalVisible(true);
-          setModalVisible(false);
-        }}
-      />
-      <TimerSettingsModal
-        visible={timerModalVisible}
-        gameId={timerGameId}
-        onClose={() => setTimerModalVisible(false)}
-        onCreated={async (newId) => {
-          if (editingItem) {
-            await update({ ...editingItem, gameId: newId });
+          if (onGameSettings) {
+            onGameSettings(gameId);
+          } else {
+            goTo(SCHEDULE_ROUTE, gameSettingsHref(gameId, SCHEDULE_ROUTE));
           }
         }}
       />

@@ -265,27 +265,33 @@ export default function SignaturePage() {
       const nextSigIds = padArray(freshResult?.signatureIds ?? [], PLAYER_COUNT, "");
       nextSigIds[active] = uploaded.$id;
 
+      let stored: boolean;
       if (freshResult) {
-        await resultStore.update({
+        stored = await resultStore.update({
           $id: freshResult.$id,
           signatureIds: nextSigIds,
         });
       } else {
-        await resultStore.add({
+        const created = await resultStore.add({
           gameId: gameId ?? "",
           table: tableNumber,
           signatureIds: nextSigIds,
           submitted: false,
         });
+        stored = created !== null;
       }
 
       setSigIds(nextSigIds);
       const nextUnsigned = nextSigIds.findIndex((id) => !id);
-      setActive(nextUnsigned === -1 ? active : nextUnsigned);
+      if (nextUnsigned !== -1) {
+        setActive(nextUnsigned);
+      } else if (stored && navigation.isFocused()) {
+        handleBack();
+      }
     } finally {
       setSaving(false);
     }
-  }, [isEmpty, saving, tableNumber, strokes, canvasDims, active, gameId, resultStore]);
+  }, [isEmpty, saving, tableNumber, strokes, canvasDims, active, gameId, resultStore, navigation, handleBack]);
 
   const allStrokes = [
     ...strokes,

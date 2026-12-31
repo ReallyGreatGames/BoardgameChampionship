@@ -26,7 +26,7 @@ Resolves an Appwrite storage file id to a viewable image URL via `storage.getFil
 
 ### Internal: `OptionsLotterySection(props): JSX.Element`
 
-Renders one options-lottery instance's card: its `name`, and either "not pulled yet" (no results at all), "not assigned to a table" (player has no table), or the pulled options for the current player's table. Wraps itself in a `Pressable` (navigating to `lottery-options-edit`) only when `isAdmin` is true; otherwise renders the card content directly, non-interactive.
+Renders one options-lottery instance's card: its `name`, and either "not pulled yet" (no results at all), "not assigned to a table" (player has no table), a note that the table doesn't take part (excluded by a [table rule](../../../lib/utils/lottery-table-rules.md)), or the pulled options for the current player's table. Wraps itself in a `Pressable` (navigating to `lottery-options-edit`) only when `isAdmin` is true; otherwise renders the card content directly, non-interactive.
 
 | Prop | Type | Meaning |
 | --- | --- | --- |
@@ -40,7 +40,7 @@ Renders one options-lottery instance's card: its `name`, and either "not pulled 
 
 ### `handleBack(): void`
 
-Pops the recorded origin via [`goBackTo`](../../../lib/utils/navigation.md), returning to whichever screen opened the lottery list — the game hub, or the schedule when an admin came in through the schedule item modal's "lotteries" action. Falls back to the `from` query param, then `/game?gameId=${gameId}` (or `/`). The screen also builds its own `selfHref` and passes it as the `origin` when opening `lottery-add` or the options editor (the latter through `OptionsLotterySection`'s `origin` prop).
+Pops the recorded origin via [`goBackTo`](../../../lib/utils/navigation.md), returning to whichever screen opened the lottery list — the game hub, or the game's settings page in the admin dashboard. Falls back to the `from` query param, then `/game?gameId=${gameId}` (or `/`). The screen also builds its own `selfHref` and passes it as the `origin` when opening `lottery-add` or the options editor (the latter through `OptionsLotterySection`'s `origin` prop).
 
 ### `handleDelete(fileId: string): Promise<void>`
 

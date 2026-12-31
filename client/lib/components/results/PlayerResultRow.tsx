@@ -4,6 +4,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  type TextInputInstance,
   TouchableOpacity,
   useWindowDimensions,
   View,
@@ -117,7 +118,7 @@ export const PlayerResultRow = forwardRef<PlayerResultRowHandle, Props>(
     const { width: screenWidth } = useWindowDimensions();
     const isCompact = screenWidth < ui.breakpointTablet;
 
-    const scoreInputRef = useRef<TextInput>(null);
+    const scoreInputRef = useRef<TextInputInstance>(null);
     const chipRowRef = useRef<View>(null);
 
     useImperativeHandle(ref, () => ({

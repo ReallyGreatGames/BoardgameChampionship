@@ -51,7 +51,7 @@ export function ParticipantList({ sections, search, onSearchChange, isLoading }:
           </View>
         )}
         ListEmptyComponent={
-          isLoading ? null : (
+          isLoading ? undefined : (
             <View style={styles.empty}>
               <Text style={styles.emptyTitle}>{t("empty")}</Text>
               <Text style={styles.emptyHint}>

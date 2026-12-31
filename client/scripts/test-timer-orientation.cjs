@@ -108,7 +108,10 @@ async function setup(t, {
   });
   const { useOptionalNavigation } = load('node_modules/expo-router/build/link/useLoadedNavigation.js', {
     '../global-state/router-store': { store: { navigationRef: { current: navigation } } },
-    '../react-navigation/native': { useNavigation: () => navigation },
+    '../react-navigation/native': {
+      useNavigation: () => navigation,
+      NavigationContainerRefContext: React.createContext(navigation),
+    },
   });
   const { useFocusEffect } = load('node_modules/expo-router/build/useFocusEffect.js', {
     './link/useLoadedNavigation': { useOptionalNavigation },
@@ -146,6 +149,7 @@ async function setup(t, {
       times: [], roundTimesLeft: [], roundExpired: [], playersInOvertime: [], playersPaused: [],
       playerColors: [], depleteAnims: { current: [] }, graceAnims: { current: [] },
     }) },
+    '@/lib/stores/connectivity-store': { useConnectivityStore: (select) => select({ setTimerActive() {} }) },
     '@/lib/stores/appwrite/schedule-store': { useScheduleStore: (select) => select({ collection: [] }) },
     '@/lib/stores/appwrite/table-bell-store': { useTableBellStore: () => ({ collection: [] }) },
     '@/lib/utils': { formatElapsedSeconds: String },

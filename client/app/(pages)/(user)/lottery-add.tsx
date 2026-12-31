@@ -7,9 +7,9 @@ import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { inset } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
 import { ui } from "@/lib/theme/ui";
-import { goBackTo, goTo, redirectTo } from "@/lib/utils/navigation";
+import { goBackTo, goTo } from "@/lib/utils/navigation";
 import { Ionicons } from "@expo/vector-icons";
-import { useLocalSearchParams } from "expo-router";
+import { Redirect, useLocalSearchParams } from "expo-router";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ActivityIndicator, Platform, Pressable, StyleSheet, Text, View } from "react-native";
@@ -39,8 +39,7 @@ export default function LotteryAddScreen() {
   };
 
   if (!isAdmin) {
-    redirectTo(`/(pages)/(user)/lottery?gameId=${gameId}`);
-    return null;
+    return <Redirect href={`/(pages)/(user)/lottery?gameId=${gameId}`} />;
   }
 
   async function handleTakePhoto() {

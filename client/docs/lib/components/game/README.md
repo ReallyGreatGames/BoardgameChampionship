@@ -6,6 +6,7 @@
 
 | File | Purpose |
 |---|---|
+| [DrawingResults.md](DrawingResults.md) | What was drawn for the player's table in a game |
 | [GameActionRow.md](GameActionRow.md) | The game page's row of icon action tiles |
 | [GameHeader.md](GameHeader.md) | The game page's colored hero header with menu button, game name and round/table line |
 | [GameSeatingList.md](GameSeatingList.md) | Table seating card with seat, name, country and team per player |

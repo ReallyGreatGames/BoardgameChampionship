@@ -32,17 +32,17 @@ signature-count requirements) are specific to self-service.
 
 Returns a copy of `arr` padded with `fill` up to `length` (or truncated if longer) — used to normalize placements/scores/signatureIds arrays (which may be shorter, absent, or longer in the stored document) to always have exactly `PLAYER_COUNT` entries for indexed row rendering.
 
-### `buildPayload(submittedFlag: boolean): { gameId: string; table: number; placements: string[]; scores: number[]; note: string; signatureIds: string[]; submitted: boolean }`
+### `buildPayload(submittedFlag: boolean): { gameId: string; table: number; placements: string[]; scores: number[]; note: string; signatureIds: string[]; statistics?: string; submitted: boolean }`
 
-`useCallback` keyed on `[gameId, tableNumber, placements, scores, note, signatureIds]`. Assembles the object sent to `resultStore.add`/`update`: parses each score string to a number (defaulting invalid ones to `0`), trims the note, and stamps `submitted: submittedFlag`. Shared by both `handleSave` (always `false`) and `handleSubmit` (always `true`).
+`useCallback` keyed on `[gameId, tableNumber, placements, scores, note, signatureIds, questions, answers]`. `statistics` is only included when the game has questions, so installations without that column keep working. Assembles the object sent to `resultStore.add`/`update`: parses each score string to a number (defaulting invalid ones to `0`), trims the note, and stamps `submitted: submittedFlag`. Shared by both `handleSave` (always `false`) and `handleSubmit` (always `true`).
 
 ### `handleSave(): Promise<boolean>`
 
-`useCallback` keyed on `[canSave, saving, existingResult, placements, scores, note, confirm, t, buildPayload, purgeDroppedSignatures, resultStore]`. No-ops (returns `false`) if `!canSave || saving`. If editing an existing result whose local edits both differ from the DB (`valuesDiffer`) and were made against a stale version (`timestampDrifted`), shows a confirm-overwrite dialog first; declining discards local edits in favor of the DB's current values and returns `true` without writing. Otherwise writes via `resultStore.update`/`add`, marks `ownSaveRef.current = true` so the resulting realtime update doesn't re-trigger the conflict check against its own write, awaits `purgeDroppedSignatures` to delete the now-unreferenced signature files, and returns whether the save succeeded. It deliberately does **not** lower `signaturesReset` — see "Signature flow".
+`useCallback` keyed on `[canSave, saving, existingResult, placements, scores, note, questions, answers, confirm, t, buildPayload, purgeDroppedSignatures, resultStore]`. No-ops (returns `false`) if `!canSave || saving`. If editing an existing result whose local edits both differ from the DB (`valuesDiffer`) and were made against a stale version (`timestampDrifted`), shows a confirm-overwrite dialog first; declining discards local edits in favor of the DB's current values and returns `true` without writing. Otherwise marks `ownSaveRef.current = true` and writes via `resultStore.update`/`add` (a write that reports failure clears the mark and returns `false`), so the resulting realtime update doesn't re-trigger the conflict check against its own write, awaits `purgeDroppedSignatures` to delete the now-unreferenced signature files, and returns whether the save succeeded. It deliberately does **not** lower `signaturesReset` — see "Signature flow".
 
 ### `handleSubmit(): Promise<void>`
 
-`useCallback` keyed on `[submitting, canSave, canSubmit, signatureCount, handleSave, confirm, t, buildPayload, existingResult, resultStore]`. No-ops while already `submitting`. Saves first if `canSave` (aborting if that save fails) — which is also what persists a signature reset caused by an edit. If `canSubmit` is still false, shows the "collect all 4 signatures" dialog (`signatureCount < PLAYER_COUNT`) or a general "submission blocked" dialog otherwise, then returns. Otherwise shows a confirm-submit dialog; on confirmation, writes the payload with `submitted: true`.
+`useCallback` keyed on `[submitting, canSave, canSubmit, answersComplete, signatureCount, handleSave, confirm, t, buildPayload, existingResult, resultStore]`. No-ops while already `submitting`. Saves first if `canSave` (aborting if that save fails) — which is also what persists a signature reset caused by an edit. If `canSubmit` is still false, shows the "answer the required questions" dialog (`!answersComplete`), the "collect all 4 signatures" dialog (`signatureCount < PLAYER_COUNT`) or a general "submission blocked" dialog otherwise, then returns. Otherwise shows a confirm-submit dialog; on confirmation, writes the payload with `submitted: true`.
 
 ### `invalidateSignatures(): void`
 
@@ -64,13 +64,17 @@ Returns a copy of `arr` padded with `fill` up to `length` (or truncated if longe
 
 `useCallback` with no deps. Replaces the whole local form with `result`'s placements, scores, note and signature ids (blank when `undefined`), sets `acknowledgedAtRef` to its `$updatedAt` (`null` when there is no result yet), and clears `ownSaveRef`, `editedRef`, the dropped-signature queue and `signaturesReset` — i.e. puts the screen in the state of a fresh load of that result. Used by the focus refresh and by the first-sighting branch of the `existingResult` effect.
 
+### `handleSetAnswer(questionId: string, index: number, value: string): void`
+
+`useCallback` keyed on `[invalidateSignatures]`. Marks the form as edited, updates one statistics answer via [`setAnswer`](../../../lib/utils/result-questions.md) and calls `invalidateSignatures`.
+
 ### `handleSetNote(v: string): void`
 
 `useCallback` with no deps. Marks the form as edited (`editedRef`) and sets the note. Replaces passing `setNote` straight to the `TextInput` so note typing also blocks the post-fetch re-seed (see "Refresh on every visit").
 
 ### `handleOpenSignature(seat: number): Promise<void>`
 
-`useCallback` keyed on `[canSave, handleSave, gameId, selfHref, signatureIds]`. Saves first if `canSave` (aborting navigation if the save fails), then pushes to `/(pages)/(user)/signature?gameId=...&place=${seat}&sigs=...` — guarantees the signature screen never signs against stale/unsaved placement or score edits. `place` is only the seat to open on; `sigs` carries this screen's own view of **all four** seats' signature ids (comma-separated, `NO_SIGNATURE` for an empty seat) so the tab bar on the signature screen doesn't have to consult the store, whose copy may not have caught up with the save that just cleared it — see [`signature.tsx`](signature.md).
+`useCallback` keyed on `[canSave, handleSave, gameId, tableNumber, selfHref, signatureIds, signatureCount]`. Saves first if `canSave` (aborting navigation if the save fails), records the table on `signingTableRef` while signatures are still missing (see "Submit prompt after the fourth signature"), then pushes to `/(pages)/(user)/signature?gameId=...&place=${seat}&sigs=...` — guarantees the signature screen never signs against stale/unsaved placement or score edits. `place` is only the seat to open on; `sigs` carries this screen's own view of **all four** seats' signature ids (comma-separated, `NO_SIGNATURE` for an empty seat) so the tab bar on the signature screen doesn't have to consult the store, whose copy may not have caught up with the save that just cleared it — see [`signature.tsx`](signature.md).
 
 ### `tiedPlaces: number[]`
 
@@ -78,7 +82,7 @@ Returns a copy of `arr` padded with `fill` up to `length` (or truncated if longe
 
 ### `gateMessage: string` / `gateReady: boolean`
 
-`gateMessage` is a `useMemo` that explains, in priority order, why the result can't be submitted yet: already submitted (`gateSubmitted`), the game isn't active (`notActiveGame`), everything is in place (`gateReady`), or otherwise a comma-joined list of what's still missing (scores/placements/signatures, via `gateMissingPrefix`). `gateReady` (`isSubmitted || resultReady`, where `resultReady` mirrors `canSave`/`canSubmit`'s conditions without the `isActiveGame`/`isSubmitted` gates) just picks the hint's ink color. This text sits above the submit button. The button is disabled and dimmed whenever `canSubmit` is false (including while any of the four signatures are missing), or while saving or submitting.
+`gateMessage` is a `useMemo` that explains, in priority order, why the result can't be submitted yet: already submitted (`gateSubmitted`), the game hasn't started yet (`notStartedGame`), everything is in place (`gateReady`), or otherwise a comma-joined list of what's still missing (scores/placements/signatures, via `gateMissingPrefix`). `gateReady` (`isSubmitted || resultReady`, where `resultReady` mirrors `canSave`/`canSubmit`'s conditions without the `acceptsResults`/`isSubmitted` gates) just picks the hint's ink color. This text sits above the submit button. The button is disabled and dimmed whenever `canSubmit` is false (including while any of the four signatures are missing), or while saving or submitting.
 
 ### `handleBack(): void`
 
@@ -119,18 +123,37 @@ rather than being locked out of its own result.
 The note is exempt — it is not part of what the placement/score signatures
 attest to, and editing it does not reset them.
 
-`canSign` (whether a signature button does anything) is exactly `canSave`:
-the game is active, the result is not submitted, and the placements/scores
+`canSign` (whether a signature button does anything) is `canSave` plus
+`answersComplete` (see "Additional statistics"):
+the game accepts results, the result is not submitted, and the placements/scores
 currently form a valid, conflict-free combination. There is no
 "someone already signed, so let the rest sign regardless" exemption any
 more — that only existed because signing used to freeze the inputs.
+
+### Additional statistics
+
+[`ResultQuestionFields`](../../../lib/components/results/ResultQuestionFields.md)
+shows the questions configured for the game. Unlike the note, an answer is
+part of what gets signed: changing one resets all signatures. That is why
+missing required (or invalid) answers already block signing, not just
+submitting — otherwise a table would collect four signatures only to lose
+them by filling in the answer it forgot. They don't block saving.
+
+### Late entry
+
+`acceptsResults` comes from
+[`useGameScheduleInfo`](../../../lib/hooks/useGameScheduleInfo.md): the game
+is active, finished, or scheduled before the active item. A table that is
+still signing when the next event starts can therefore finish its entry;
+only games that haven't started yet are locked. Submission is what closes a
+result, not the schedule moving on.
 
 ### Save vs. submit
 
 `canSave` requires all placements set, all scores valid non-negative
 numbers, a valid placement combination
 ([`isValidPlacementCombo`](../../../lib/utils/placements.md)), no
-score/placement conflict, the game being active, and not already
+score/placement conflict, the game accepting results, and not already
 submitted. `canSubmit` additionally requires **all four** signatures — there
 is no 3-signatures-plus-a-note alternative; every player at the table signs
 or the result cannot be submitted. `handleSubmit` always tries to save
@@ -151,7 +174,10 @@ overwrite discards local edits and adopts the DB's current values instead.
 `ownSaveRef` distinguishes "this device's own save echoing back through
 the realtime store" from a genuinely different device's write, so a
 successful local save doesn't immediately re-trigger this same conflict
-check against its own just-written data.
+check against its own just-written data. It is set *before* the write,
+because the realtime echo can arrive before the write's own response; set
+afterwards, the echo would look like another device's change and the next
+edit would raise a bogus overwrite dialog.
 
 ### Signature flow
 
@@ -182,6 +208,28 @@ which promptly restores the very signature ids the save just cleared. Worse,
 submit would write ids pointing at storage objects that no longer exist.
 Waiting for the echo means the re-sync can only ever run against a copy that
 already reflects the clear.
+
+### Submit prompt after the fourth signature
+
+`handleOpenSignature` stores `gameId:tableNumber` on `signingTableRef` when
+it opens the signature screen with at least one signature missing. The next
+focus consumes that marker, and once the refetch has resolved and the form
+is re-seeded, a result that now carries all four signatures and isn't
+submitted increments `submitPromptRequest`. An effect on that counter calls
+`handleSubmit`, i.e. exactly what tapping "Submit" does.
+
+- The marker is a ref, not a route param, because the screen stays mounted
+  and the player can also return with the system back gesture, which never
+  goes through `goBackTo`. It makes no difference whether they came back via
+  the signature screen's automatic return or by hand.
+- The counter is state, not a direct call from the `.then`, so `handleSubmit`
+  runs from a render that already contains the re-seeded signatures instead
+  of a stale closure. `handledPromptRef` remembers the last counter value
+  acted on, because the effect also re-runs whenever `handleSubmit` changes
+  identity.
+- The marker is consumed once and isn't set when all four signatures were
+  already there, so cancelling the dialog doesn't make it reappear on every
+  visit.
 
 ### Deleting the signature files a reset drops
 
@@ -239,6 +287,7 @@ A `useEffect` keyed on `[existingResult, seedForm]` seeds the form (via `seedFor
 
 ## Related
 
+- [`lib/hooks/useGameScheduleInfo.ts`](../../../lib/hooks/useGameScheduleInfo.md) — title and the `acceptsResults` gate
 - [`lib/components/results/PlayerResultRow.tsx`](../../../lib/components/results/PlayerResultRow.md)
 - [`lib/components/ui/Badge.tsx`](../../../lib/components/ui/Badge.md) — entry-status badge (`entryOpen`/`submitted`) next to the back button
 - [`lib/components/game/GameHeader.tsx`](../../../lib/components/game/GameHeader.md) — the screen's hero header

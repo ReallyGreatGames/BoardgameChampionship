@@ -129,7 +129,7 @@ Stores are grouped into three tiers based on what they require:
 - **`globalInits`** — [`useFeatureFlagStore`](../stores/appwrite/feature-flag-store.md),
   [`useTournamentStore`](../stores/appwrite/tournament-store.md). Opens
   immediately, no auth required (needed even on the pre-login screen).
-- **`userInits`** — every other store (schedule, table-bell, rule, timer,
+- **`userInits`** — every other store (schedule, message, table-bell, rule, timer,
   timer-seat, timer-settings, result, table, team, player, lottery,
   options-lottery). Opens once any authenticated user (PIN-verified or
   admin) is ready.
@@ -204,6 +204,8 @@ Also mounts
 a side-effect-only hook that needs the same stores this provider already
 initializes, so it's mounted here rather than duplicated per screen.
 `isAdmin` tells it whether to raise admin-facing table-bell notifications.
+[`useMessageNotifications`](../notifications/useMessageNotifications.md) is
+mounted next to it for signed-in non-admins.
 Lottery photos and options-lottery pulls have no notification hook
 (removed by request).
 

@@ -28,6 +28,8 @@ a game's default timer settings, despite the file's name).
 
 - [`lib/hooks/useTimerState.ts`](../../hooks/useTimerState.md) — reads a game's default duration/round-time/direction/colors
 - [`lib/components/results/ResultsAdminTab.tsx`](../../components/results/ResultsAdminTab.md)
+- [`lib/components/admin/ResultQuestionsModal.tsx`](../../components/admin/ResultQuestionsModal.md), [`QuestionStatistics.tsx`](../../components/statistics/QuestionStatistics.md) — `resultQuestions`
+- [`app/(pages)/(user)/results.tsx`](../../../app/(pages)/(user)/results.md) — `resultQuestions`
 - [`lib/components/schedule/TimerSettingsModal.tsx`](../../components/schedule/TimerSettingsModal.md)
 - [`lib/bootstrap/RealTimeStoreProvider.tsx`](../../bootstrap/RealTimeStoreProvider.md)
 

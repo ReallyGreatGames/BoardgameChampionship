@@ -32,7 +32,7 @@ shape used to drive a confirmation dialog.
 | `results` | Score/note inputs, the `colScore`/`colPlace`/`colSignature` column headers, submit/save actions, `confirmSubmit`/`confirmOverwrite` dialogs, signature-requirement warnings (all four signatures, plus `hintSignaturesReset` for signatures wiped by an edit) and validation messages | Result entry screen |
 | `scoreOverview` | Admin score-overview screen: table/input/overview view-mode labels, per-table status labels, `confirmReset`/`confirmSave`/`confirmResetOne` dialogs, table navigation | Admin score overview |
 | `rankings` | Standings table column headers, completion-status text | Rankings screen |
-| `statistics` | Long explanatory info texts (`infoSeatDetails`, `infoTeamPerformance`), per-seat/team table headers | Statistics screen |
+| `statistics` | Long explanatory info text (`infoSeatDetails`), per-seat labels | Statistics screen |
 | `tableOverview` | Admin table-overview screen: search/filter/sort controls (bell/submission/timer filters, sort options), filter sheet labels, acknowledge/dismiss confirmations | Admin table overview |
 | `signature` | Signature-capture screen text, incl. the `discardConfirm` dialog shown when switching seats with an unconfirmed drawing (single-brace `{name}`/`{total}` placeholders, filled with `.replace`) | Signature screen |
 | `lottery` | Photo-lottery screen: take/add/upload-photo actions, delete confirmation | Photo lottery screen |

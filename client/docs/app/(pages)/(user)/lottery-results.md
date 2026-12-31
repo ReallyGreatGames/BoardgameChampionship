@@ -40,7 +40,7 @@ Resolves an array of pulled option ids against `instance.options` into two displ
 
 ### `handleClose(): void`
 
-Pops the recorded origin via [`goBackTo`](../../../lib/utils/navigation.md), returning to the options editor that opened this board. Falls back to the `from` query param and then `/(pages)/(user)/lottery?gameId=${gameId}` (the game's lottery list) — a game-scoped destination, since this page no longer belongs to any single instance. Wired to the header's close button. The non-admin bounce uses `redirectTo` instead, since a render-phase redirect must not consume a back-history entry.
+Pops the recorded origin via [`goBackTo`](../../../lib/utils/navigation.md), returning to the options editor that opened this board. Falls back to the `from` query param and then `/(pages)/(user)/lottery?gameId=${gameId}` (the game's lottery list) — a game-scoped destination, since this page no longer belongs to any single instance. Wired to the header's close button. The non-admin bounce returns expo-router's `<Redirect>` instead, since a render-phase redirect must not consume a back-history entry.
 
 ### `makeStyles(colors: ReturnType<typeof useTheme>["colors"], cardWidth: number): StyleSheet`
 
@@ -68,16 +68,18 @@ Builds the header/shared-section/grid/card styles from theme colors and the curr
   this stays live: a re-pull from any device flows into the store's
   realtime update and this screen re-renders automatically.
 - Instances split into two groups, rendered as two separate sections:
-  - **`sharedInstances`** (`sameForAllTables === true`) render at the top,
+  - **`sharedInstances`** (`sameForAllTables === true`, and
+    [`hasSameResultEverywhere`](../../../lib/utils/lottery-table-rules.md) for
+    the game's tables) render at the top,
     one block per instance (labeled with the instance's `name` since more
     than one can exist — at `type.h1` in the primary color, so the label
-    stays readable from across the room next to the result), each showing only `results[0]` — every table's
-    result is identical by construction for a shared-mode instance, see
-    [`computeDraw`](../../../lib/utils/lottery-draw.md) — at a large,
+    stays readable from across the room next to the result), each showing only `results[0]` — which stands for all
+    tables — at a large,
     centered, `type.display`-sized title with a `type.h2` description
     underneath.
-  - **`tableCards`** (`useMemo`, deps `[pulledInstances]`) merges every
-    *non*-shared instance's results per table: for each per-table-mode
+  - **`tableCards`** merges every other
+    instance's results per table, including shared ones where a table rule or
+    a manual assignment makes tables differ: for each per-table-mode
     instance's `results`, resolves that instance's display strings for
     each table and appends them into a `Map<table, {titles[],
     descriptions[]}>` keyed by table number, so if two different

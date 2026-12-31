@@ -9,6 +9,8 @@ import {
   View,
 } from "react-native";
 import { useTheme } from "@/lib/bootstrap/ThemeProvider";
+import { PlayerResultsSheet } from "@/lib/components/results/PlayerResultsSheet";
+import type { Player } from "@/lib/models/player";
 import { useResultStore } from "@/lib/stores/appwrite/result-store";
 import { useScheduleStore } from "@/lib/stores/appwrite/schedule-store";
 import { useTableStore } from "@/lib/stores/appwrite/table-store";
@@ -42,6 +44,14 @@ export function RankingsTab() {
   const tables = useTableStore((s) => s.collection);
 
   const [expandedTeam, setExpandedTeam] = useState<string | null>(null);
+  const [selectedPlayer, setSelectedPlayer] = useState<Player | null>(null);
+
+  const openPlayer = (playerId: string) => {
+    const player = tables
+      .flatMap((tbl) => tbl.players ?? [])
+      .find((p) => p?.$id === playerId);
+    setSelectedPlayer(player ?? null);
+  };
 
   const gameSchedules = useMemo(
     () =>
@@ -192,6 +202,7 @@ export function RankingsTab() {
                     <Text style={styles.playerHeaderCell}>{t("playerName")}</Text>
                     <Text style={styles.playerHeaderPoints}>{t("colPoints")}</Text>
                     <Text style={styles.playerHeaderAvg}>{t("colAvg")}</Text>
+                    <View style={styles.chevronSpace} />
                   </View>
                   {team.players
                     .sort((a, b) => b.tournamentPoints - a.tournamentPoints)
@@ -205,13 +216,21 @@ export function RankingsTab() {
                           ? player.tournamentPoints.toFixed(0)
                           : player.tournamentPoints.toFixed(1);
                       return (
-                        <View key={player.playerId} style={styles.playerRow}>
+                        <TouchableOpacity
+                          key={player.playerId}
+                          style={styles.playerRow}
+                          onPress={() => openPlayer(player.playerId)}
+                          activeOpacity={0.7}
+                          accessibilityRole="button"
+                          accessibilityLabel={t("openPlayer", { name: player.playerName })}
+                        >
                           <Text style={styles.playerName} numberOfLines={1}>
                             {player.playerName}
                           </Text>
                           <Text style={styles.playerPoints}>{pts}</Text>
                           <Text style={styles.playerAvg}>{avg}</Text>
-                        </View>
+                          <Ionicons name="chevron-forward" size={14} color={colors.textMuted} />
+                        </TouchableOpacity>
                       );
                     })}
                 </View>
@@ -220,6 +239,10 @@ export function RankingsTab() {
           );
         })
       )}
+      <PlayerResultsSheet
+        player={selectedPlayer}
+        onClose={() => setSelectedPlayer(null)}
+      />
     </ScrollView>
   );
 }
@@ -362,6 +385,7 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       width: 52,
       textAlign: "right",
     },
+    chevronSpace: { width: 14 },
     playerAvg: {
       ...type.caption,
       color: colors.textMuted,

@@ -12,10 +12,6 @@ export function goBackTo(fallback: string): void {
   router.replace((previous ?? fallback) as Href);
 }
 
-export function redirectTo(href: string): void {
-  router.replace(href as Href);
-}
-
 export function resetBackHistory(): void {
   backHistory.length = 0;
 }

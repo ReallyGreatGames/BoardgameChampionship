@@ -1,4 +1,9 @@
-import { LotteryOption, LotteryTableResult } from "@/lib/models/options-lottery";
+import {
+  LotteryOption,
+  LotteryTableResult,
+  LotteryTableRule,
+} from "@/lib/models/options-lottery";
+import { validateTableRules, weightedOptionsForRule } from "@/lib/utils/lottery-table-rules";
 
 const MAX_DEAL_ATTEMPTS = 50;
 
@@ -39,36 +44,6 @@ export function validateLotteryConfig(
     return { code: "insufficient-capacity", meta: { capacity, pullsPerTable } };
   }
   return null;
-}
-
-/**
- * Checks a hand entered by an admin before it is assigned to a table.
- * Unlike a generated draw, a manual hand does not need to follow option
- * weights; it only has to be a valid result for that one table.
- */
-export function isValidManualResult(
-  options: LotteryOption[],
-  pullsPerTable: number,
-  optionIds: string[],
-): boolean {
-  if (optionIds.length !== pullsPerTable) {
-    return false;
-  }
-
-  const optionsById = new Map(options.map((option) => [option.id, option]));
-  const counts = new Map<string, number>();
-  for (const id of optionIds) {
-    const option = optionsById.get(id);
-    if (!option) {
-      return false;
-    }
-    const count = (counts.get(id) ?? 0) + 1;
-    if (count > option.maxPerTable) {
-      return false;
-    }
-    counts.set(id, count);
-  }
-  return true;
 }
 
 /**
@@ -168,16 +143,12 @@ function drawSharedHand(options: LotteryOption[], pullsPerTable: number): string
   return hand;
 }
 
-export function computeDraw(
+function drawTables(
   options: LotteryOption[],
   pullsPerTable: number,
   tableNumbers: number[],
-  sameForAllTables: boolean = false,
+  sameForAllTables: boolean,
 ): LotteryTableResult[] {
-  const validationError = validateLotteryConfig(options, pullsPerTable);
-  if (validationError) {
-    throw new Error(`Invalid lottery config: ${validationError.code}`);
-  }
   if (tableNumbers.length === 0) {
     return [];
   }
@@ -207,4 +178,56 @@ export function computeDraw(
   throw new Error(
     "Could not compute a valid draw with the given maxPerTable constraints after multiple attempts.",
   );
+}
+
+function drawByRule(
+  rule: LotteryTableRule,
+  options: LotteryOption[],
+  pullsPerTable: number,
+  tables: number[],
+  sameForAllTables: boolean,
+): LotteryTableResult[] {
+  if (rule.kind === "exclude") {
+    return [];
+  }
+  if (rule.kind === "fixed") {
+    return tables.map((table) => ({ table, optionIds: [...rule.optionIds] }));
+  }
+  const weighted = weightedOptionsForRule(options, rule);
+  const sharedHand = sameForAllTables ? drawSharedHand(weighted, pullsPerTable) : null;
+  return tables.map((table) => ({
+    table,
+    optionIds: sharedHand ?? drawSharedHand(weighted, pullsPerTable),
+  }));
+}
+
+export function computeDraw(
+  options: LotteryOption[],
+  pullsPerTable: number,
+  tableNumbers: number[],
+  sameForAllTables: boolean = false,
+  tableRules: LotteryTableRule[] = [],
+): LotteryTableResult[] {
+  const validationError =
+    validateLotteryConfig(options, pullsPerTable)?.code ??
+    validateTableRules(tableRules, options, pullsPerTable);
+  if (validationError) {
+    throw new Error(`Invalid lottery config: ${validationError}`);
+  }
+
+  const ruledTables = new Set(tableRules.flatMap((rule) => rule.tables));
+  const freeTables = tableNumbers.filter((table) => !ruledTables.has(table));
+  const ruledResults = tableRules.flatMap((rule) =>
+    drawByRule(
+      rule,
+      options,
+      pullsPerTable,
+      tableNumbers.filter((table) => rule.tables.includes(table)),
+      sameForAllTables,
+    ),
+  );
+  return [
+    ...ruledResults,
+    ...drawTables(options, pullsPerTable, freeTables, sameForAllTables),
+  ].sort((a, b) => a.table - b.table);
 }

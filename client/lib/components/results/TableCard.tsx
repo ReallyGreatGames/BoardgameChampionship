@@ -19,6 +19,7 @@ import {
   reconcileRoundAndPool,
   teamName,
 } from "@/lib/utils";
+import type { Player } from "@/lib/models/player";
 import type { TableEntry } from "@/lib/components/results/types";
 import { SignatureStatusIcon } from "@/lib/components/results/SignatureStatusIcon";
 import { StateBadge } from "@/lib/components/results/StateBadge";
@@ -32,6 +33,7 @@ type Props = {
   now: number;
   onPress?: () => void;
   onBellPress?: () => void;
+  onPlayerPress?: (player: Player) => void;
   bellLoading?: boolean;
 };
 
@@ -41,6 +43,7 @@ export function TableCard({
   now,
   onPress,
   onBellPress,
+  onPlayerPress,
   bellLoading = false,
 }: Props) {
   const { colors } = useTheme();
@@ -219,7 +222,17 @@ export function TableCard({
           const score = scores[i];
 
           return (
-            <View key={i} style={styles.playerCell}>
+            <TouchableOpacity
+              key={i}
+              style={styles.playerCell}
+              onPress={onPlayerPress ? () => onPlayerPress(player) : undefined}
+              disabled={!onPlayerPress}
+              activeOpacity={0.6}
+              accessibilityRole={onPlayerPress ? "button" : undefined}
+              accessibilityLabel={
+                onPlayerPress ? t("openPlayer", { name: player.name }) : undefined
+              }
+            >
               <Text style={styles.playerTeam} numberOfLines={1}>
                 {teamName(player)}
               </Text>
@@ -278,7 +291,7 @@ export function TableCard({
                   />
                 )}
               </View>
-            </View>
+            </TouchableOpacity>
           );
         })}
       </View>

@@ -4,9 +4,10 @@ import {
   OptionsLottery,
   OptionsLotteryRow,
 } from "@/lib/models/options-lottery";
+import { parseTableRules } from "@/lib/utils/lottery-table-rules";
 
 export function parseOptionsLottery(row: OptionsLotteryRow): OptionsLottery {
-  const { optionsJson, resultsJson, ...rest } = row;
+  const { optionsJson, resultsJson, tableRulesJson, ...rest } = row;
   let options: LotteryOption[] = [];
   let results: LotteryTableResult[] = [];
   try {
@@ -19,7 +20,7 @@ export function parseOptionsLottery(row: OptionsLotteryRow): OptionsLottery {
   } catch {
     results = [];
   }
-  return { ...rest, options, results };
+  return { ...rest, options, results, tableRules: parseTableRules(tableRulesJson) };
 }
 
 export function serializeOptions(options: LotteryOption[]): string {

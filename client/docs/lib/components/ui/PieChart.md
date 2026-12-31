@@ -25,7 +25,8 @@ Minimal SVG pie chart with no external charting library.
 Slices are drawn starting at 12 o'clock, clockwise, each as an SVG arc
 `Path` sized proportionally to `value / total`. Zero-value slices are
 filtered out. If `total <= 0`, renders a plain border-colored circle
-instead of an empty chart.
+instead of an empty chart. A single non-zero slice is drawn as a full circle
+too: an SVG arc whose start and end are the same point draws nothing.
 
 ### `polarToCartesian(cx: number, cy: number, r: number, angle: number): { x: number; y: number }`
 

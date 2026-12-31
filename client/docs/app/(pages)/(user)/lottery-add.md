@@ -10,10 +10,9 @@
 
 Admin-only type picker reached from the "+" button on
 [`lottery.tsx`](lottery.md): choose "Photos" or "Options" for what kind of
-lottery to add. (The schedule item modal's "lotteries" action used to open
-this screen directly; it now opens the lottery list instead, so admins see
-what already exists before adding — see
-[`Schedule.tsx`](../../../lib/components/schedule/Schedule.md).)
+lottery to add. (An admin's
+[`GameSettings`](../../../lib/components/admin/GameSettings.md) page skips this
+picker and offers both kinds directly.)
 
 ## Exports
 
@@ -33,7 +32,7 @@ Pops the recorded origin via [`goBackTo`](../../../lib/utils/navigation.md), fal
 query param and then to `/(pages)/(user)/lottery?gameId=${gameId}` (the
 lottery list for the current game). Used after a photo upload resolves and
 as the fallback for the back button — see "How it works" for why `from`
-exists. The non-admin bounce uses `redirectTo` instead, since a
+exists. The non-admin bounce returns expo-router's `<Redirect>` instead, since a
 render-phase redirect must not consume a back-history entry.
 
 ### `handleBack(): void`

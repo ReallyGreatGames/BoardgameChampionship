@@ -18,9 +18,11 @@ about Appwrite data.
 |---|---|---|
 | [feature-flag.md](feature-flag.md) | `FeatureFlag` | A feature flag (on/off) |
 | [game.md](game.md) | `Game` | A game/title with its default timer settings |
+| [message-of-the-day.md](message-of-the-day.md) | `MessageOfTheDay`, `MESSAGE_ROW_ID` | The message shown to all players on the home page |
 | [options-lottery.md](options-lottery.md) | `OptionsLottery`, `OptionsLotteryRow`, `LotteryOption`, `LotteryTableResult` | A named, weighted pool drawn once per table |
 | [player.md](player.md) | `Player` | A player, with their team |
 | [result.md](result.md) | `Result` | Result of a table round (placements, scores, signatures) |
+| [result-question.md](result-question.md) | `ResultQuestion`, `ResultAnswers` | Extra per-game questions answered with a result |
 | [rule.md](rule.md) | `Rule`, `RuleType` | A rule change/addition/clarification for a game |
 | [schedule.md](schedule.md) | `Schedule` | One item in the tournament schedule |
 | [table-bell.md](table-bell.md) | `TableBell`, `bellRowId` | A "table needs staff attention" event |

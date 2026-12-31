@@ -42,6 +42,9 @@ use one hue (`colors.primary`) at monotone decreasing opacity steps
 unrelated categorical colors that would imply the placements are unordered
 categories.
 
+The score column wraps below the pie when the card is too narrow for both, so
+the placement percentages are never cut off.
+
 ## Used by
 
 - [`lib/components/admin/StatisticsTab.tsx`](../admin/StatisticsTab.md)

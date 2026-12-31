@@ -59,6 +59,7 @@ that race.
 
 ## Used by
 
+- [`lib/components/admin/GameSettings.tsx`](../components/admin/GameSettings.md)
 - [`app/(pages)/(user)/lottery.tsx`](../../app/(pages)/(user)/lottery.md)
 
 ## Related

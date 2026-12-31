@@ -1,19 +1,19 @@
-import { router } from "expo-router";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
-import { usePlayer } from "@/lib/bootstrap/PlayerProvider";
 import { useTheme } from "@/lib/bootstrap/ThemeProvider";
+import { DrawingResults } from "@/lib/components/game/DrawingResults";
+import { Table } from "@/lib/components/game/Table";
+import { MatchFacts } from "@/lib/components/home/MatchFacts";
+import { useOpenGame } from "@/lib/components/schedule/useOpenGame";
 import { Badge } from "@/lib/components/ui/Badge";
 import { Button } from "@/lib/components/ui/Button";
-import { Table } from "@/lib/components/game/Table";
 import { ParticipantMatch } from "@/lib/hooks/useParticipantOverview";
 import { useRoundCountdown } from "@/lib/hooks/useRoundCountdown";
+import { localizeText } from "@/lib/i18n/content";
 import { inset, space } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
 import { ui } from "@/lib/theme/ui";
-import { goTo } from "@/lib/utils/navigation";
-import { localizeText } from "@/lib/i18n/content";
 
 interface Props {
   match: ParticipantMatch;
@@ -21,22 +21,11 @@ interface Props {
 
 export function NowPlayingCard({ match }: Props) {
   const { colors } = useTheme();
-  const { player } = usePlayer();
   const { t, i18n } = useTranslation(["home"]);
   const countdown = useRoundCountdown(match.item);
-
+  const openGame = useOpenGame("/");
   const styles = useMemo(() => makeStyles(colors), [colors]);
-
-  const openMatch = () => {
-    if (player?.team && player?.$id) {
-      goTo("/", `/game?gameId=${match.gameId}&from=/`);
-      return;
-    }
-    router.push({
-      pathname: "/(pages)/(team-player)/choose-your-character",
-      params: { gameId: match.gameId },
-    });
-  };
+  const lateStyle = countdown.isOvertime && { color: colors.error };
 
   return (
     <View style={styles.card}>
@@ -54,45 +43,26 @@ export function NowPlayingCard({ match }: Props) {
         />
       </View>
 
-      <View style={styles.detailBlock}>
-        <Text style={styles.tableLine}>
-          {match.tableNumber !== null
-            ? t("tableAndRound", { table: match.tableNumber, round: match.round })
-            : t("roundOnly", { round: match.round })}
+      <MatchFacts tableNumber={match.tableNumber} round={match.round} />
+
+      <View style={styles.countdownRow}>
+        <Text style={[styles.countdown, lateStyle]}>
+          {countdown.isOvertime ? `+${countdown.label}` : countdown.label}
+        </Text>
+        <Text style={[styles.countdownCaption, lateStyle]}>
+          {countdown.isOvertime ? t("overRoundTime") : t("leftInRound")}
         </Text>
       </View>
+
+      <DrawingResults gameId={match.gameId} />
 
       <Table gameId={match.gameId} showTableNumber={false} />
 
-      <View
-        style={[
-          styles.countdownRow,
-          countdown.isOvertime && [
-            styles.countdownRowOvertime,
-            { backgroundColor: colors.error + "12", borderColor: colors.error + "55" },
-          ],
-        ]}
-      >
-        <View>
-          {countdown.isOvertime && (
-            <Text style={[styles.countdownStatus, { color: colors.error }]}>
-              {t("overtime")}
-            </Text>
-          )}
-          <Text style={[styles.countdown, countdown.isOvertime && { color: colors.error }]}>
-            {countdown.isOvertime ? `+${countdown.label}` : countdown.label}
-          </Text>
-        </View>
-        <Text style={[styles.countdownCaption, countdown.isOvertime && { color: colors.error }]}>
-          {countdown.isPaused
-            ? t("paused")
-            : countdown.isOvertime
-              ? t("overRoundTime")
-              : t("leftInRound")}
-        </Text>
-      </View>
-
-      <Button label={t("openMatch")} icon="arrow-forward" onPress={openMatch} />
+      <Button
+        label={t("openMatch")}
+        icon="arrow-forward"
+        onPress={() => openGame(match.gameId)}
+      />
     </View>
   );
 }
@@ -101,11 +71,11 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
   return StyleSheet.create({
     card: {
       backgroundColor: colors.surface,
-      borderWidth: 1,
-      borderColor: colors.accent + "40",
+      borderWidth: 2,
+      borderColor: colors.primary,
       borderRadius: ui.cardRadius,
       padding: inset.card,
-      gap: inset.list,
+      gap: space[3],
     },
     titleRow: {
       flexDirection: "row",
@@ -114,48 +84,26 @@ function makeStyles(colors: ReturnType<typeof useTheme>["colors"]) {
       gap: inset.list,
     },
     title: {
-      ...type.h1,
+      ...type.h2,
       color: colors.text,
       flex: 1,
       minWidth: 0,
     },
-    detailBlock: {
-      gap: space[1],
-    },
-    tableLine: {
-      ...type.h3,
-      color: colors.text,
-    },
     countdownRow: {
       flexDirection: "row",
-      alignItems: "flex-end",
-      gap: inset.list,
-      paddingTop: space[1],
-      borderTopWidth: 1,
-      borderTopColor: colors.divider,
-    },
-    countdownRowOvertime: {
-      borderTopWidth: 1,
-      borderRadius: ui.buttonRadius,
-      paddingHorizontal: space[3],
-      paddingBottom: space[2],
+      alignItems: "baseline",
+      gap: space[2],
     },
     countdown: {
-      ...type.bigNumber,
-      color: colors.accent,
+      ...type.h2,
+      color: colors.text,
       fontVariant: ["tabular-nums"],
-    },
-    countdownStatus: {
-      ...type.eyebrow,
-      marginBottom: -space[1],
     },
     countdownCaption: {
       ...type.bodySmall,
       color: colors.textSecondary,
-      paddingBottom: space[3],
       flex: 1,
       minWidth: 0,
-      textAlign: "right",
     },
   });
 }

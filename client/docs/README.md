@@ -18,6 +18,8 @@ statistics/rankings, and an admin dashboard — all backed by
 
 - **[`app/`](app/README.md)** — the screens (Expo Router file-based
   routes). Thin; almost all logic lives in `lib/`.
+- **[`backend-schema.md`](backend-schema.md)** — Appwrite tables and columns
+  that have to be created by hand.
 - **[`lib/`](lib/README.md)** — everything else: data models, Appwrite
   stores, hooks, components, utilities. Start here for anything
   behavior-related.

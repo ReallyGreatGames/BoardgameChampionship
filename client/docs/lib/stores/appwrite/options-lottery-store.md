@@ -28,6 +28,7 @@ Standard DB-row store: default realtime channel, generic CRUD helpers.
 
 ## Used by
 
+- [`lib/components/game/DrawingResults.tsx`](../../components/game/DrawingResults.md)
 - [`lib/hooks/useOptionsLotteryActions.ts`](../../hooks/useOptionsLotteryActions.md)
 - [`lib/bootstrap/RealTimeStoreProvider.tsx`](../../bootstrap/RealTimeStoreProvider.md)
 - Screens: [`lottery.tsx`](../../../app/(pages)/(user)/lottery.md), [`lottery-options-edit.tsx`](../../../app/(pages)/(user)/lottery-options-edit.md), [`game.tsx`](../../../app/(pages)/(user)/game.md)

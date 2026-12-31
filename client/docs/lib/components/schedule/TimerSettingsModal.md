@@ -6,8 +6,8 @@
 
 Add/edit modal for a game's default timer settings
 ([`Game`](../../models/game.md) — duration, round-time, direction, and the
-game's available player colors, 4 to 6 of them), reached from a schedule
-item's "timer" action.
+game's available player colors, 4 to 6 of them), reached from the game's
+settings.
 
 ## Exports
 
@@ -52,8 +52,8 @@ If no `gameId` or no matching document, starts blank.
 
 On save, either `update`s the existing `Game` document or `add`s a new
 one — for a new one, `onCreated(newId)` lets the caller
-([`Schedule.tsx`](Schedule.md)) attach the freshly-created game id back
-onto the schedule item being edited.
+([`GameSettings.tsx`](../admin/GameSettings.md)) attach the freshly-created
+game id back onto the game's schedule items.
 
 Each player color is edited via a collapsible row containing a
 `reanimated-color-picker` panel + hue slider — only one player's picker can
@@ -64,4 +64,4 @@ being fixed at four.
 
 ## Used by
 
-- [`lib/components/schedule/Schedule.tsx`](Schedule.md)
+- [`lib/components/admin/GameSettings.tsx`](../admin/GameSettings.md)

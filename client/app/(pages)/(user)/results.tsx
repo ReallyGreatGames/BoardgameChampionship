@@ -9,17 +9,26 @@ import {
   SIGNATURE_COLUMN_WIDTH,
   type PlayerResultRowHandle,
 } from "@/lib/components/results/PlayerResultRow";
+import { ResultQuestionFields } from "@/lib/components/results/ResultQuestionFields";
 import { useGameScheduleInfo } from "@/lib/hooks/useGameScheduleInfo";
 import { usePlayerTable } from "@/lib/hooks/usePlayerTable";
 import { useRequireAuth } from "@/lib/hooks/useRequireAuth";
 import { NO_SIGNATURE, type Result } from "@/lib/models/result";
 import { useResultStore } from "@/lib/stores/appwrite/result-store";
-import { useScheduleStore } from "@/lib/stores/appwrite/schedule-store";
 import { useTableStore } from "@/lib/stores/appwrite/table-store";
+import { useTimerSettingsStore } from "@/lib/stores/appwrite/timer-settings-store";
 import { inset, space } from "@/lib/theme/spacing";
 import { type } from "@/lib/theme/typography";
 import { ui } from "@/lib/theme/ui";
 import { hasScorePlacementConflict, isValidPlacementCombo } from "@/lib/utils/placements";
+import {
+  areAnswersComplete,
+  parseAnswers,
+  parseQuestions,
+  serializeAnswers,
+  setAnswer,
+  type AnswerDrafts,
+} from "@/lib/utils/result-questions";
 import { teamName, resolveGameId } from "@/lib/utils";
 import { goBackTo, goTo } from "@/lib/utils/navigation";
 import { Ionicons } from "@expo/vector-icons";
@@ -35,6 +44,7 @@ import {
   StyleSheet,
   Text,
   TextInput,
+  type TextInputInstance,
   TouchableOpacity,
   View,
 } from "react-native";
@@ -56,8 +66,8 @@ export default function ResultsPage() {
   const { confirm } = useDialog();
   const navigation = useNavigation();
   const game = useGameScheduleInfo(gameId);
+  const acceptsResults = game.acceptsResults;
   const resultStore = useResultStore();
-  const scheduleStore = useScheduleStore();
   const tableNumber = usePlayerTable(gameId);
   const tables = useTableStore((s) => s.collection);
 
@@ -70,10 +80,10 @@ export default function ResultsPage() {
     return entry?.players ?? [];
   }, [tables, gameId, tableNumber]);
 
-  const isActiveGame = useMemo(
-    () => scheduleStore.collection.find((s) => s.isActive)?.gameId === gameId,
-    [scheduleStore.collection, gameId],
+  const rawQuestions = useTimerSettingsStore(
+    (s) => s.collection.find((g) => g.$id === gameId)?.resultQuestions,
   );
+  const questions = useMemo(() => parseQuestions(rawQuestions), [rawQuestions]);
 
   const existingResult = useMemo(
     () =>
@@ -90,20 +100,24 @@ export default function ResultsPage() {
     Array(PLAYER_COUNT).fill(""),
   );
   const [note, setNote] = useState("");
+  const [answers, setAnswers] = useState<AnswerDrafts>({});
   const [signatureIds, setSignatureIds] = useState<string[]>(() =>
     Array(PLAYER_COUNT).fill(""),
   );
   const [saving, setSaving] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [signaturesReset, setSignaturesReset] = useState(false);
+  const [submitPromptRequest, setSubmitPromptRequest] = useState(0);
 
   const acknowledgedAtRef = useRef<string | null>(null);
   const ownSaveRef = useRef(false);
   const droppedSignatureIdsRef = useRef<string[]>([]);
   const editedRef = useRef(false);
+  const signingTableRef = useRef<string | null>(null);
+  const handledPromptRef = useRef(0);
 
   const scoreRefs = useRef<(PlayerResultRowHandle | null)[]>([null, null, null, null]);
-  const noteRef = useRef<TextInput | null>(null);
+  const noteRef = useRef<TextInputInstance | null>(null);
 
   const seedForm = useCallback((result: Result | undefined) => {
     acknowledgedAtRef.current = result?.$updatedAt ?? null;
@@ -114,6 +128,7 @@ export default function ResultsPage() {
     setPlacements(padArray(result?.placements ?? [], PLAYER_COUNT, ""));
     setScores(padArray((result?.scores ?? []).map(String), PLAYER_COUNT, ""));
     setNote(result?.note ?? "");
+    setAnswers(parseAnswers(result?.statistics));
     setSignatureIds(padArray(result?.signatureIds ?? [], PLAYER_COUNT, ""));
   }, []);
 
@@ -139,6 +154,10 @@ export default function ResultsPage() {
 
       seedForm(findResult());
 
+      const returnedFromSigning =
+        signingTableRef.current === `${gameId}:${tableNumber}`;
+      signingTableRef.current = null;
+
       let focused = true;
       useResultStore
         .getState()
@@ -152,6 +171,14 @@ export default function ResultsPage() {
             seedForm(fresh);
           } else if (droppedSignatureIdsRef.current.length === 0) {
             setSignatureIds(padArray(fresh?.signatureIds ?? [], PLAYER_COUNT, ""));
+          }
+          if (
+            returnedFromSigning &&
+            !editedRef.current &&
+            fresh?.submitted === false &&
+            (fresh.signatureIds ?? []).filter(Boolean).length === PLAYER_COUNT
+          ) {
+            setSubmitPromptRequest((n) => n + 1);
           }
         });
 
@@ -188,17 +215,19 @@ export default function ResultsPage() {
   const placementComboValid = !allPlacementsSet || isValidPlacementCombo(placements);
   const scoreConflict = hasScorePlacementConflict(placements, scores);
 
+  const answersComplete = areAnswersComplete(questions, answers);
+
   const canSave =
     allPlacementsSet &&
     allScoresValid &&
     placementComboValid &&
     !scoreConflict &&
     !isSubmitted &&
-    isActiveGame;
+    acceptsResults;
 
-  const canSubmit = !isSubmitted && isActiveGame && signatureCount === PLAYER_COUNT;
+  const canSubmit = !isSubmitted && acceptsResults && answersComplete && signatureCount === PLAYER_COUNT;
 
-  const canSign = canSave;
+  const canSign = canSave && answersComplete;
 
   const tiedPlaces = useMemo(() => {
     if (!allPlacementsSet || !placementComboValid) {
@@ -212,14 +241,14 @@ export default function ResultsPage() {
       .sort((a, b) => a - b);
   }, [placements, allPlacementsSet, placementComboValid]);
 
-  const resultReady = allPlacementsSet && allScoresValid && placementComboValid && !scoreConflict && signatureCount === PLAYER_COUNT;
+  const resultReady = allPlacementsSet && allScoresValid && placementComboValid && !scoreConflict && answersComplete && signatureCount === PLAYER_COUNT;
 
   const gateMessage = useMemo(() => {
     if (isSubmitted) {
       return t("gateSubmitted");
     }
-    if (!isActiveGame) {
-      return t("notActiveGame");
+    if (!acceptsResults) {
+      return t("notStartedGame");
     }
     if (resultReady) {
       return t("gateReady");
@@ -231,6 +260,9 @@ export default function ResultsPage() {
     if (!allPlacementsSet || !placementComboValid || scoreConflict) {
       missing.push(t("gateMissingPlacements"));
     }
+    if (!answersComplete) {
+      missing.push(t("gateMissingAnswers"));
+    }
     const messages = missing.length
       ? [t("gateMissingPrefix").replace("{items}", missing.join(", "))]
       : [];
@@ -238,7 +270,7 @@ export default function ResultsPage() {
       messages.push(t(`gateMissingSignatures${PLAYER_COUNT - signatureCount}`));
     }
     return messages.join(" ");
-  }, [isSubmitted, isActiveGame, resultReady, allScoresValid, allPlacementsSet, placementComboValid, scoreConflict, signatureCount, t]);
+  }, [isSubmitted, acceptsResults, resultReady, allScoresValid, allPlacementsSet, placementComboValid, scoreConflict, answersComplete, signatureCount, t]);
 
   const gateReady = isSubmitted || resultReady;
 
@@ -250,9 +282,12 @@ export default function ResultsPage() {
       scores: scores.map((s) => parseFloat(s) || 0),
       note: note.trim(),
       signatureIds,
+      ...(questions.length > 0
+        ? { statistics: serializeAnswers(questions, answers) }
+        : {}),
       submitted: submittedFlag,
     }),
-    [gameId, tableNumber, placements, scores, note, signatureIds],
+    [gameId, tableNumber, placements, scores, note, signatureIds, questions, answers],
   );
 
   const purgeDroppedSignatures = useCallback(async () => {
@@ -281,10 +316,12 @@ export default function ResultsPage() {
         "",
       );
       const dbNote = existingResult.note ?? "";
+      const dbAnswers = parseAnswers(existingResult.statistics);
       const valuesDiffer =
         placements.some((p, i) => p !== dbPlacements[i]) ||
         scores.some((s, i) => parseFloat(s) !== parseFloat(dbScores[i] || "0")) ||
-        note.trim() !== dbNote.trim();
+        note.trim() !== dbNote.trim() ||
+        serializeAnswers(questions, answers) !== serializeAnswers(questions, dbAnswers);
 
       if (timestampDrifted && valuesDiffer) {
         const overwrite = await confirm({
@@ -297,6 +334,7 @@ export default function ResultsPage() {
           setPlacements(dbPlacements);
           setScores(dbScores);
           setNote(dbNote);
+          setAnswers(dbAnswers);
           acknowledgedAtRef.current = existingResult.$updatedAt;
           return true;
         }
@@ -306,20 +344,23 @@ export default function ResultsPage() {
     setSaving(true);
     try {
       const data = buildPayload(false);
-      if (existingResult) {
-        await resultStore.update({ $id: existingResult.$id, ...data });
-      } else {
-        await resultStore.add(data);
-      }
       ownSaveRef.current = true;
+      const stored = existingResult
+        ? await resultStore.update({ $id: existingResult.$id, ...data })
+        : (await resultStore.add(data)) !== null;
+      if (!stored) {
+        ownSaveRef.current = false;
+        return false;
+      }
       await purgeDroppedSignatures();
       return true;
     } catch {
+      ownSaveRef.current = false;
       return false;
     } finally {
       setSaving(false);
     }
-  }, [canSave, saving, existingResult, placements, scores, note, confirm, t, buildPayload, purgeDroppedSignatures, resultStore]);
+  }, [canSave, saving, existingResult, placements, scores, note, questions, answers, confirm, t, buildPayload, purgeDroppedSignatures, resultStore]);
 
   const handleSubmit = useCallback(async () => {
     if (submitting) return;
@@ -330,7 +371,14 @@ export default function ResultsPage() {
     }
 
     if (!canSubmit) {
-      if (signatureCount < PLAYER_COUNT) {
+      if (!answersComplete) {
+        await confirm({
+          title: t("submitBlockedTitle"),
+          message: t("answersRequiredMessage"),
+          confirmLabel: t("submitBlockedOk"),
+          cancelLabel: null,
+        });
+      } else if (signatureCount < PLAYER_COUNT) {
         await confirm({
           title: t("sigRequiredTitle"),
           message: t("sigRequiredMessage"),
@@ -372,6 +420,7 @@ export default function ResultsPage() {
     submitting,
     canSave,
     canSubmit,
+    answersComplete,
     signatureCount,
     handleSave,
     confirm,
@@ -380,6 +429,14 @@ export default function ResultsPage() {
     existingResult,
     resultStore,
   ]);
+
+  useEffect(() => {
+    if (handledPromptRef.current === submitPromptRequest) {
+      return;
+    }
+    handledPromptRef.current = submitPromptRequest;
+    handleSubmit();
+  }, [submitPromptRequest, handleSubmit]);
 
   const invalidateSignatures = useCallback(() => {
     if (!signatureIds.some(Boolean)) {
@@ -425,6 +482,15 @@ export default function ResultsPage() {
     [scores, invalidateSignatures],
   );
 
+  const handleSetAnswer = useCallback(
+    (questionId: string, index: number, value: string) => {
+      editedRef.current = true;
+      setAnswers((prev) => setAnswer(prev, questionId, index, value));
+      invalidateSignatures();
+    },
+    [invalidateSignatures],
+  );
+
   const handleSetNote = useCallback((v: string) => {
     editedRef.current = true;
     setNote(v);
@@ -436,13 +502,16 @@ export default function ResultsPage() {
         const saved = await handleSave();
         if (!saved) return;
       }
+      if (signatureCount < PLAYER_COUNT) {
+        signingTableRef.current = `${gameId}:${tableNumber}`;
+      }
       const sigsParam = signatureIds.map((id) => id || NO_SIGNATURE).join(",");
       goTo(
         selfHref,
         `/(pages)/(user)/signature?gameId=${gameId}&place=${seat}&sigs=${sigsParam}`,
       );
     },
-    [canSave, handleSave, gameId, selfHref, signatureIds],
+    [canSave, handleSave, gameId, tableNumber, selfHref, signatureIds, signatureCount],
   );
 
   if (loading || !user) return null;
@@ -568,6 +637,17 @@ export default function ResultsPage() {
             </View>
           )}
         </View>
+
+        <ResultQuestionFields
+          questions={questions}
+          answers={answers}
+          playerNames={Array.from(
+            { length: PLAYER_COUNT },
+            (_, i) => playerData[i]?.name ?? `P${i + 1}`,
+          )}
+          disabled={disabled}
+          onChange={handleSetAnswer}
+        />
 
         <View style={styles.field}>
           <Text style={styles.fieldLabel}>{t("note")}</Text>

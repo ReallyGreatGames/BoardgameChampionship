@@ -24,9 +24,10 @@ handling in [`real-time-store.ts`](../real-time-store.md).
 
 ## Used by
 
+- [`lib/components/game/DrawingResults.tsx`](../../components/game/DrawingResults.md)
 - [`lib/components/game/Table.tsx`](../../components/game/Table.md)
-- [`lib/components/admin/RankingsTab.tsx`](../../components/admin/RankingsTab.md), [`StatisticsTab.tsx`](../../components/admin/StatisticsTab.md)
-- [`lib/components/results/ResultsAdminTab.tsx`](../../components/results/ResultsAdminTab.md)
+- [`lib/components/admin/RankingsTab.tsx`](../../components/admin/RankingsTab.md)
+- [`lib/components/results/ResultsAdminTab.tsx`](../../components/results/ResultsAdminTab.md), [`PlayerResultsSheet.tsx`](../../components/results/PlayerResultsSheet.md)
 - [`lib/components/schedule/Schedule.tsx`](../../components/schedule/Schedule.md)
 - [`lib/hooks/usePlayerTable.ts`](../../hooks/usePlayerTable.md), [`useParticipantOverview.ts`](../../hooks/useParticipantOverview.md)
 - [`lib/bootstrap/RealTimeStoreProvider.tsx`](../../bootstrap/RealTimeStoreProvider.md)

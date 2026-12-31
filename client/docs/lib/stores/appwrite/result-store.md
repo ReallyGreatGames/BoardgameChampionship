@@ -25,7 +25,7 @@ Zustand store for the `results` collection ([`Result`](../../models/result.md)).
 
 - [`lib/components/admin/RankingsTab.tsx`](../../components/admin/RankingsTab.md)
 - [`lib/components/admin/StatisticsTab.tsx`](../../components/admin/StatisticsTab.md)
-- [`lib/components/results/ResultsAdminTab.tsx`](../../components/results/ResultsAdminTab.md)
+- [`lib/components/results/ResultsAdminTab.tsx`](../../components/results/ResultsAdminTab.md), [`PlayerResultsSheet.tsx`](../../components/results/PlayerResultsSheet.md)
 - [`lib/components/schedule/Schedule.tsx`](../../components/schedule/Schedule.md)
 - [`lib/hooks/useParticipantOverview.ts`](../../hooks/useParticipantOverview.md)
 - [`lib/bootstrap/RealTimeStoreProvider.tsx`](../../bootstrap/RealTimeStoreProvider.md)

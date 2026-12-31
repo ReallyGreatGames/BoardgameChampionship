@@ -23,4 +23,3 @@ cancel button) with a given title/message.
 ## Used by
 
 - [`lib/components/admin/StatisticsTab.tsx`](../admin/StatisticsTab.md)
-- [`lib/components/statistics/TeamPerformanceTable.tsx`](../statistics/TeamPerformanceTable.md)

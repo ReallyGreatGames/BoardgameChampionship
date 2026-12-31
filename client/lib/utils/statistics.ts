@@ -1,6 +1,4 @@
 import { Result } from "@/lib/models/result";
-import { Table } from "@/lib/models/table";
-import { resolveGameId } from "@/lib/utils";
 
 const PLAYER_COUNT = 4;
 
@@ -17,16 +15,6 @@ export type SeatStats = {
   avgScore: number | null;
   medianScore: number | null;
   stdDevScore: number | null;
-};
-
-export type TeamSeatPerformance = {
-  teamId: string;
-  teamName: string;
-  teamCode: string;
-  occurrences: number;
-  avgActualPlacement: number;
-  avgExpectedPlacement: number;
-  delta: number;
 };
 
 function average(nums: number[]): number | null {
@@ -54,15 +42,6 @@ function standardDeviation(nums: number[]): number | null {
   const avg = average(nums)!;
   const variance = nums.reduce((s, n) => s + (n - avg) ** 2, 0) / nums.length;
   return Math.sqrt(variance);
-}
-
-function averagePlacementFromCounts(counts: number[]): number | null {
-  const total = counts.reduce((s, c) => s + c, 0);
-  if (total === 0) {
-    return null;
-  }
-  const weighted = counts.reduce((s, c, i) => s + c * (i + 1), 0);
-  return weighted / total;
 }
 
 export function computeSeatStats(
@@ -116,78 +95,4 @@ export function computeSeatStats(
       stdDevScore: standardDeviation(scores),
     };
   });
-}
-
-export function computeTeamSeatPerformance(
-  results: Result[],
-  tables: Table[],
-  gameId: string,
-  seatStats: SeatStats[],
-): TeamSeatPerformance[] {
-  const seatAvgPlacement = seatStats.map((s) =>
-    averagePlacementFromCounts(s.placementCounts),
-  );
-
-  const teamMap = new Map<
-    string,
-    { teamName: string; teamCode: string; actual: number[]; expected: number[] }
-  >();
-
-  const gameResults = results.filter(
-    (r) => r.submitted && r.gameId === gameId,
-  );
-
-  for (const result of gameResults) {
-    const table = tables.find(
-      (t) => resolveGameId(t.game) === gameId && t.tableNumber === result.table,
-    );
-    if (!table) {
-      continue;
-    }
-
-    const tablePlayers = table.players ?? [];
-    for (let seat = 0; seat < tablePlayers.length; seat++) {
-      const player = tablePlayers[seat];
-      if (!player) {
-        continue;
-      }
-
-      const raw = result.placements?.[seat];
-      const place = raw !== undefined && raw !== "" ? Number(raw) : NaN;
-      if (isNaN(place)) {
-        continue;
-      }
-
-      const team = player.team as any;
-      const teamId = typeof team === "string" ? team : team.$id;
-      const teamName = typeof team === "string" ? team : team.name;
-      const teamCode = typeof team === "string" ? team : team.code;
-
-      if (!teamMap.has(teamId)) {
-        teamMap.set(teamId, { teamName, teamCode, actual: [], expected: [] });
-      }
-      const entry = teamMap.get(teamId)!;
-      entry.actual.push(place);
-      const expected = seatAvgPlacement[seat];
-      if (expected !== null) {
-        entry.expected.push(expected);
-      }
-    }
-  }
-
-  return Array.from(teamMap.entries())
-    .map(([teamId, entry]) => {
-      const avgActualPlacement = average(entry.actual)!;
-      const avgExpectedPlacement = average(entry.expected) ?? avgActualPlacement;
-      return {
-        teamId,
-        teamName: entry.teamName,
-        teamCode: entry.teamCode,
-        occurrences: entry.actual.length,
-        avgActualPlacement,
-        avgExpectedPlacement,
-        delta: avgExpectedPlacement - avgActualPlacement,
-      };
-    })
-    .sort((a, b) => b.delta - a.delta);
 }

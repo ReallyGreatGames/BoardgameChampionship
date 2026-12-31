@@ -21,6 +21,7 @@ that shows a game by id needs this lookup.
 | `round` | `number \| null` | 1-based position among the schedule's *game* items (non-game agenda items don't consume a round number), `null` when there's no match |
 | `isActive` | `boolean` | `true` when this is the schedule item currently flagged `isActive` — i.e. the game is being played right now |
 | `isFinished` | `boolean` | `true` when the schedule item is flagged `isFinished` |
+| `acceptsResults` | `boolean` | `true` once the game has started: active, finished, or scheduled before the active item — see [`gameAcceptsResults`](../utils/result-window.md) |
 
 ### `useGameScheduleInfo(gameId: string | null | undefined): GameScheduleInfo`
 
@@ -43,7 +44,8 @@ rather than once per render.
 
 ## Used by
 
-- [`app/(pages)/(user)/game.tsx`](../../app/(pages)/(user)/game.md) — header title/round, the state badge, and the active-game gating of the action buttons and table bell
+- [`app/(pages)/(user)/game.tsx`](../../app/(pages)/(user)/game.md) — header title/round, the state badge, and the gating of the action buttons and table bell
+- [`app/(pages)/(user)/results.tsx`](../../app/(pages)/(user)/results.md) — header title and whether results can be entered
 
 ## Related
 

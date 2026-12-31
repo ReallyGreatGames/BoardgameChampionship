@@ -2,9 +2,11 @@ import NetInfo from "@react-native-community/netinfo";
 import { useCallback, useEffect, useRef } from "react";
 import { AppState, AppStateStatus } from "react-native";
 import { useAuth } from "../auth";
+import { useMessageNotifications } from "../notifications/useMessageNotifications";
 import { useTableBellNotifications } from "../notifications/useTableBellNotifications";
 import { useFeatureFlagStore } from "../stores/appwrite/feature-flag-store";
 import { useLotteryStore } from "../stores/appwrite/lottery-store";
+import { useMessageStore } from "../stores/appwrite/message-store";
 import { useOptionsLotteryStore } from "../stores/appwrite/options-lottery-store";
 import { usePlayerStore } from "../stores/appwrite/player-store";
 import { useResultStore } from "../stores/appwrite/result-store";
@@ -26,6 +28,7 @@ const globalInits = [useFeatureFlagStore, useTournamentStore];
 
 const userInits = [
   useScheduleStore,
+  useMessageStore,
   useTableBellStore,
   useRuleStore,
   useTimerStore,
@@ -74,6 +77,7 @@ export function RealTimeStoreProvider() {
   const isAuthenticated = isAdmin || isPinVerified;
 
   useTableBellNotifications(isAdmin);
+  useMessageNotifications(isAuthenticated && !isAdmin);
 
   const tierUnsubscribes = useRef<Record<Tier, (() => void) | null>>({
     global: null,

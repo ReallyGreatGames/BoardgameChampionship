@@ -11,7 +11,7 @@ mirroring the raw/derived split [`lottery.ts`](lottery.md) uses for photos.
 
 | Export | Signature | Purpose |
 |---|---|---|
-| `parseOptionsLottery(row)` | `(OptionsLotteryRow) => OptionsLottery` | Parses `optionsJson`/`resultsJson` into `options`/`results` arrays (falls back to `[]` on malformed JSON) |
+| `parseOptionsLottery(row)` | `(OptionsLotteryRow) => OptionsLottery` | Parses `optionsJson`/`resultsJson`/`tableRulesJson` into `options`/`results`/`tableRules` arrays (falls back to `[]` on malformed JSON) |
 | `serializeOptions(options)` | `(LotteryOption[]) => string` | Inverse — for writing back to `optionsJson` |
 | `serializeResults(results)` | `(LotteryTableResult[]) => string` | Inverse — for writing back to `resultsJson` |
 | `getOptionsLotteriesForGame(rows, gameId)` | `(OptionsLotteryRow[], string) => OptionsLottery[]` | Filters + parses a collection down to one game's instances, oldest first |
@@ -20,5 +20,7 @@ mirroring the raw/derived split [`lottery.ts`](lottery.md) uses for photos.
 
 ## Used by
 
+- [`lib/utils/player-drawings.ts`](player-drawings.md)
+- [`lib/hooks/useGameSetup.ts`](../hooks/useGameSetup.md)
 - [`app/(pages)/(user)/lottery.tsx`](../../app/(pages)/(user)/lottery.md), [`game.tsx`](../../app/(pages)/(user)/game.md), [`lottery-options-edit.tsx`](../../app/(pages)/(user)/lottery-options-edit.md)
 - [`lib/hooks/useOptionsLotteryActions.ts`](../hooks/useOptionsLotteryActions.md)

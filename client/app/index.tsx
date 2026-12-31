@@ -5,12 +5,12 @@ import { useTranslation } from "react-i18next";
 import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useAuth } from "../lib/auth";
 import { useTheme } from "../lib/bootstrap/ThemeProvider";
-import { ActiveScheduleCard } from "@/lib/components/schedule/ActiveScheduleCard";
+import { MessageBanner } from "@/lib/components/home/MessageBanner";
+import { NextGameCard } from "@/lib/components/home/NextGameCard";
 import { NowPlayingCard } from "@/lib/components/home/NowPlayingCard";
 import { ParticipantHero } from "@/lib/components/home/ParticipantHero";
-import { PlayerGameList } from "@/lib/components/home/PlayerGameList";
 import { PlayerScoreSummary } from "@/lib/components/home/PlayerScoreSummary";
-import { UpcomingList } from "@/lib/components/schedule/UpcomingList";
+import { ScheduleNote } from "@/lib/components/home/ScheduleNote";
 import { Button } from "@/lib/components/ui/Button";
 import { WelcomeScreen } from "@/lib/components/onboarding/WelcomeScreen";
 import { useParticipantOverview } from "@/lib/hooks/useParticipantOverview";
@@ -39,17 +39,7 @@ export default function Index() {
         content: {
           padding: inset.card,
           paddingBottom: inset.screenBottom,
-          gap: space[5],
-        },
-        section: {
-          gap: inset.tight,
-        },
-        sectionLabel: {
-          ...type.eyebrow,
-          color: colors.textMuted,
-        },
-        resultsSection: {
-          gap: inset.list,
+          gap: space[4],
         },
         noScheduleText: {
           ...type.body,
@@ -71,8 +61,11 @@ export default function Index() {
     const activeIndex = sortedItems.findIndex((s) => s.isActive);
     const remaining =
       activeIndex !== -1 ? sortedItems.slice(activeIndex + 1) : sortedItems;
-    return remaining.filter((s) => !s.isFinished).slice(0, 3);
+    return remaining.filter((s) => !s.isFinished);
   }, [collection]);
+
+  const nextGameId = upcomingItems.find((item) => !!item.gameId)?.$id;
+  const nextGame = entries.find((entry) => entry.scheduleId === nextGameId);
 
   useEffect(() => {
     if (loading) {
@@ -95,44 +88,33 @@ export default function Index() {
     <View style={styles.container}>
       <ParticipantHero onMenuPress={openMenu} />
       <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-        {currentMatch && (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>{t("nowPlaying")}</Text>
-            <NowPlayingCard match={currentMatch} />
-            <Button
-              label={t("viewSchedule")}
-              icon="calendar-outline"
-              variant="secondary"
-              onPress={() => navigate("/(pages)/(user)/schedule")}
-            />
-          </View>
-        )}
+        <MessageBanner />
 
-        {!currentMatch && activeItem && (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>{t("now")}</Text>
-            <ActiveScheduleCard item={activeItem} />
-          </View>
-        )}
+        {currentMatch && <NowPlayingCard match={currentMatch} />}
+        {!currentMatch && activeItem && <ScheduleNote label={t("now")} item={activeItem} />}
 
-        {!currentMatch && upcomingItems.length > 0 && (
-          <View style={styles.section}>
-            <Text style={styles.sectionLabel}>{t("upNext")}</Text>
-            <UpcomingList items={upcomingItems} />
-          </View>
+        {nextGame && <NextGameCard entry={nextGame} isMain={!currentMatch} />}
+        {!nextGame && upcomingItems.length > 0 && (
+          <ScheduleNote label={t("upNext")} item={upcomingItems[0]} />
         )}
 
         {entries.length > 0 && (
-          <View style={styles.resultsSection}>
-            <Text style={styles.sectionLabel}>{t("myResults")}</Text>
-            <PlayerScoreSummary
-              entries={entries}
-              totalPoints={totalPoints}
-              playedCount={playedCount}
-              totalCount={totalCount}
-            />
-            <PlayerGameList entries={entries} />
-          </View>
+          <PlayerScoreSummary
+            entries={entries}
+            totalPoints={totalPoints}
+            playedCount={playedCount}
+            totalCount={totalCount}
+            openByDefault={!currentMatch && !nextGame}
+          />
+        )}
+
+        {collection.length > 0 && (
+          <Button
+            label={t("viewSchedule")}
+            icon="calendar-outline"
+            variant="ghost"
+            onPress={() => navigate("/(pages)/(user)/schedule")}
+          />
         )}
 
         {!activeItem && upcomingItems.length === 0 && entries.length === 0 && (
